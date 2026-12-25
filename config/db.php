@@ -12,11 +12,12 @@ function get_db(): PDO
         return $pdo;
     }
 
-    $host = getenv('DB_HOST') ?: '127.0.0.1';
-    $port = getenv('DB_PORT') ?: '3306';
-    $name = getenv('DB_NAME') ?: 'club_gitia_iuget';
-    $user = getenv('DB_USER') ?: 'gitia_app';
-    $pass = getenv('DB_PASS') !== false ? getenv('DB_PASS') : 'GitIA_IUGET_2026!';
+    $local = is_file(__DIR__ . '/local.php') ? (array)(require __DIR__ . '/local.php') : [];
+    $host = $local['DB_HOST'] ?? (getenv('DB_HOST') ?: '127.0.0.1');
+    $port = $local['DB_PORT'] ?? (getenv('DB_PORT') ?: '3306');
+    $name = $local['DB_NAME'] ?? (getenv('DB_NAME') ?: 'club_gitia_iuget');
+    $user = $local['DB_USER'] ?? (getenv('DB_USER') ?: 'gitia_app');
+    $pass = $local['DB_PASS'] ?? (getenv('DB_PASS') !== false ? getenv('DB_PASS') : 'GitIA_IUGET_2026!');
 
     $dsn = sprintf('mysql:host=%s;port=%s;dbname=%s;charset=utf8mb4', $host, $port, $name);
     $pdo = new PDO($dsn, $user, $pass, [

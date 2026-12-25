@@ -1,0 +1,37 @@
+# Club GIT/IA · IUGET — Configuration Apache / cPanel
+DirectoryIndex index.html index.php
+ErrorDocument 404 /404.html
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Redirection HTTPS forcée (compatible proxy Nginx/cPanel)
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+  # Bloquer l'accès HTTP direct aux dossiers internes et au routeur local
+  RewriteRule ^(config|database)/ - [F,L]
+  RewriteRule ^router\.php$ - [F,L]
+</IfModule>
+
+<FilesMatch "\.(sql|log|bak|ini)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+<FilesMatch "^\.">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
