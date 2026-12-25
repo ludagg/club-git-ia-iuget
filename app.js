@@ -256,122 +256,482 @@
       }
     }
 
-    const downloadMemberCardPNG = (m) => {
-      const canvas = document.createElement('canvas');
-      canvas.width = 900;
-      canvas.height = 520;
-      const ctx = canvas.getContext('2d');
+    const poleTheme = (pole = '') => {
+      const p = String(pole).toLowerCase();
+      if (p.includes('ia') || p.includes('data')) {
+        return { cls: 'mc-theme-ia', accent: '#FF473E', ink: '#FFFFFF', short: 'IA & DATA' };
+      }
+      if (p.includes('tél') || p.includes('tel') || p.includes('cyber') || p.includes('réseau')) {
+        return { cls: 'mc-theme-telecom', accent: '#FFA6C9', ink: '#0A0A0D', short: 'TÉLÉCOMS & CYBER' };
+      }
+      if (p.includes('iot') || p.includes('embarq')) {
+        return { cls: 'mc-theme-iot', accent: '#52E5A8', ink: '#0A0A0D', short: 'IOT & EMBARQUÉ' };
+      }
+      return { cls: 'mc-theme-web', accent: '#FFD23F', ink: '#0A0A0D', short: 'WEB & MOBILE' };
+    };
 
-      // Cobalt background + thick ink border
-      ctx.fillStyle = '#0A0A0D';
-      ctx.fillRect(10, 10, 886, 506);
-      ctx.fillStyle = '#152BFF';
-      ctx.fillRect(0, 0, 886, 506);
-      ctx.lineWidth = 10;
-      ctx.strokeStyle = '#0A0A0D';
-      ctx.strokeRect(5, 5, 876, 496);
+    const getInitials = (name = '') => {
+      const parts = String(name).trim().split(/\s+/).filter(Boolean);
+      if (!parts.length) return 'GI';
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    };
 
-      // Yellow accent strip
-      ctx.fillStyle = '#FFD23F';
-      ctx.fillRect(10, 10, 866, 78);
-      ctx.fillStyle = '#0A0A0D';
-      ctx.fillRect(10, 86, 866, 6);
+    const verifyUrlForMember = (id) => {
+      const base = (window.location.protocol.startsWith('http') && window.location.hostname === 'clubinfo-iuget.cm')
+        ? 'https://clubinfo-iuget.cm/adhesion.html'
+        : 'https://clubinfo-iuget.cm/adhesion.html';
+      return `${base}?verify=${encodeURIComponent(id)}#verifyBadge`;
+    };
 
-      ctx.font = 'bold 30px sans-serif';
-      ctx.fillText('CLUB GIT/IA · IUGET', 44, 60);
-      ctx.font = 'bold 24px monospace';
-      ctx.textAlign = 'right';
-      ctx.fillText(m.id, 842, 58);
-
-      // Member name & pole
-      ctx.textAlign = 'left';
-      ctx.fillStyle = '#FFD23F';
-      ctx.font = 'bold 52px sans-serif';
-      ctx.fillText(m.name.toUpperCase().slice(0, 22), 44, 195);
+    const drawQRCodeToCanvas = (ctx, text, x, y, size) => {
+      const pad = Math.max(6, Math.round(size * 0.08));
       ctx.fillStyle = '#FFFFFF';
-      ctx.font = 'bold 28px sans-serif';
-      ctx.fillText(`Pôle ${m.pole}`, 44, 245);
-
-      // Divider
-      ctx.strokeStyle = 'rgba(255,255,255,0.35)';
-      ctx.lineWidth = 3;
-      ctx.setLineDash([12, 10]);
-      ctx.beginPath();
-      ctx.moveTo(44, 300);
-      ctx.lineTo(640, 300);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      // Metadata grid
-      const drawMeta = (label, value, x) => {
-        ctx.fillStyle = '#FFA6C9';
-        ctx.font = 'bold 18px monospace';
-        ctx.fillText(label, x, 355);
-        ctx.fillStyle = '#FFFFFF';
-        ctx.font = 'bold 25px sans-serif';
-        ctx.fillText(String(value).slice(0, 18), x, 394);
-      };
-      drawMeta('CAMPUS', m.campus, 44);
-      drawMeta('FILIÈRE', m.level, 250);
-      drawMeta('SAISON', '2026–2027', 485);
-
-      ctx.fillStyle = 'rgba(255,255,255,0.75)';
-      ctx.font = '18px monospace';
-      ctx.fillText('CARTE PROVISOIRE · DOUALA, CAMEROUN', 44, 462);
-
-      // Decorative geometric QR-style badge
-      const qx = 690, qy = 305, qs = 152;
-      ctx.fillStyle = '#FFFFFF';
-      ctx.fillRect(qx, qy, qs, qs);
-      ctx.lineWidth = 5;
-      ctx.strokeStyle = '#0A0A0D';
-      ctx.strokeRect(qx, qy, qs, qs);
-      let seed = 0;
-      for (const ch of (m.id + m.name)) seed = (seed * 31 + ch.charCodeAt(0)) & 0xffff;
-      ctx.fillStyle = '#0A0A0D';
-      const cell = 16;
-      for (let r = 0; r < 7; r++) {
-        for (let c = 0; c < 7; c++) {
-          const isCorner = (r < 2 && c < 2) || (r < 2 && c > 4) || (r > 4 && c < 2);
-          seed = (seed * 1103515245 + 12345) & 0x7fffffff;
-          if (isCorner || (seed % 3 === 0)) {
-            ctx.fillRect(qx + 20 + c * cell, qy + 20 + r * cell, cell - 2, cell - 2);
+      ctx.fillRect(x, y, size, size);
+      if (typeof window.qrcode === 'function') {
+        const qr = window.qrcode(0, 'M');
+        qr.addData(text);
+        qr.make();
+        const count = qr.getModuleCount();
+        const cell = (size - pad * 2) / count;
+        ctx.fillStyle = '#0A0A0D';
+        for (let r = 0; r < count; r++) {
+          for (let c = 0; c < count; c++) {
+            if (qr.isDark(r, c)) {
+              ctx.fillRect(
+                x + pad + Math.floor(c * cell),
+                y + pad + Math.floor(r * cell),
+                Math.ceil(cell),
+                Math.ceil(cell)
+              );
+            }
           }
+        }
+        return true;
+      }
+      ctx.fillStyle = '#0A0A0D';
+      ctx.font = 'bold 12px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('QR', x + size / 2, y + size / 2 + 4);
+      ctx.textAlign = 'left';
+      return false;
+    };
+
+    const loadImageSafe = (src) => new Promise((resolve) => {
+      if (!src) return resolve(null);
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => resolve(null);
+      img.src = src;
+    });
+
+    const roundRectPath = (ctx, x, y, w, h, r) => {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    };
+
+    const downloadMemberCardPNG = async (m) => {
+      const W = 1100;
+      const H = 680;
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+      const th = poleTheme(m.pole);
+      const isValidated = m.status === 'validated';
+      const qrUrl = verifyUrlForMember(m.id);
+
+      // Ombre portée néo-brutaliste
+      ctx.fillStyle = '#0A0A0D';
+      roundRectPath(ctx, 20, 22, W - 36, H - 36, 38);
+      ctx.fill();
+
+      // Fond principal Cobalt + motif points
+      ctx.save();
+      roundRectPath(ctx, 6, 6, W - 36, H - 36, 38);
+      ctx.clip();
+
+      const grad = ctx.createLinearGradient(0, 0, W, H);
+      grad.addColorStop(0, '#1B34FF');
+      grad.addColorStop(1, '#0E1FBE');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.fillStyle = 'rgba(255,255,255,0.12)';
+      for (let py = 128; py < H - 80; py += 26) {
+        for (let px = 34; px < W - 40; px += 26) {
+          ctx.beginPath();
+          ctx.arc(px, py, 2, 0, Math.PI * 2);
+          ctx.fill();
         }
       }
 
+      // Bandeau supérieur aux couleurs du pôle
+      ctx.fillStyle = th.accent;
+      ctx.fillRect(0, 0, W, 118);
+      ctx.fillStyle = '#0A0A0D';
+      ctx.fillRect(0, 116, W, 8);
+
+      // Logo IUGET dans cartouche blanc
+      const logoImg = await loadImageSafe('assets/images/iuget_logo.png');
+      ctx.fillStyle = '#FFFFFF';
+      roundRectPath(ctx, 40, 22, 110, 74, 16);
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#0A0A0D';
+      ctx.stroke();
+      if (logoImg) {
+        const ratio = Math.min(92 / logoImg.width, 58 / logoImg.height);
+        const lw = logoImg.width * ratio;
+        const lh = logoImg.height * ratio;
+        ctx.drawImage(logoImg, 40 + (110 - lw) / 2, 22 + (74 - lh) / 2, lw, lh);
+      } else {
+        ctx.fillStyle = '#152BFF';
+        ctx.font = 'bold 26px sans-serif';
+        ctx.fillText('IUGET', 56, 68);
+      }
+
+      // Titre club
+      ctx.fillStyle = th.ink;
+      ctx.font = 'bold 34px sans-serif';
+      ctx.fillText('CLUB GIT/IA · IUGET', 172, 58);
+      ctx.font = 'bold 18px monospace';
+      ctx.globalAlpha = 0.85;
+      ctx.fillText('CARTE OFFICIELLE DE MEMBRE', 172, 88);
+      ctx.globalAlpha = 1;
+
+      // Badge matricule
+      ctx.fillStyle = '#0A0A0D';
+      roundRectPath(ctx, W - 266, 30, 212, 56, 28);
+      ctx.fill();
+      ctx.fillStyle = '#FFD23F';
+      ctx.font = 'bold 28px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(m.id, W - 160, 68);
+      ctx.textAlign = 'left';
+
+      // Avatar carré (photo si disponible, sinon initiales)
+      const ax = 44, ay = 166, as = 186;
+      ctx.fillStyle = '#0A0A0D';
+      roundRectPath(ctx, ax + 6, ay + 8, as, as, 28);
+      ctx.fill();
+      ctx.save();
+      roundRectPath(ctx, ax, ay, as, as, 28);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fill();
+      ctx.clip();
+      const photoImg = m.photo ? await loadImageSafe(m.photo) : null;
+      if (photoImg) {
+        const s = Math.max(as / photoImg.width, as / photoImg.height);
+        const dw = photoImg.width * s;
+        const dh = photoImg.height * s;
+        ctx.drawImage(photoImg, ax + (as - dw) / 2, ay + (as - dh) / 2, dw, dh);
+      } else {
+        ctx.fillStyle = '#152BFF';
+        ctx.font = 'bold 74px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(getInitials(m.name), ax + as / 2, ay + as / 2 + 26);
+        ctx.textAlign = 'left';
+      }
+      ctx.restore();
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = '#0A0A0D';
+      roundRectPath(ctx, ax, ay, as, as, 28);
+      ctx.stroke();
+
+      // Pastille statut
+      const statusText = isValidated ? '✓ MEMBRE VALIDÉ' : '⏳ CARTE PROVISOIRE';
+      ctx.fillStyle = isValidated ? '#DFFAE8' : '#FFF4C2';
+      roundRectPath(ctx, 266, 170, isValidated ? 248 : 292, 42, 21);
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#0A0A0D';
+      ctx.stroke();
+      ctx.fillStyle = isValidated ? '#0B5E2E' : '#5C4300';
+      ctx.font = 'bold 19px monospace';
+      ctx.fillText(statusText, 288, 198);
+
+      // Puce dorée vectorielle
+      const cx = W - 150, cy = 172;
+      ctx.fillStyle = '#FFD23F';
+      roundRectPath(ctx, cx, cy, 86, 64, 14);
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#0A0A0D';
+      ctx.stroke();
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(cx + 28, cy); ctx.lineTo(cx + 28, cy + 64);
+      ctx.moveTo(cx + 58, cy); ctx.lineTo(cx + 58, cy + 64);
+      ctx.moveTo(cx, cy + 22); ctx.lineTo(cx + 86, cy + 22);
+      ctx.moveTo(cx, cy + 42); ctx.lineTo(cx + 86, cy + 42);
+      ctx.stroke();
+
+      // Nom complet & pôle
+      ctx.fillStyle = '#0A0A0D';
+      ctx.font = 'bold 48px sans-serif';
+      ctx.fillText(String(m.name || '').toUpperCase().slice(0, 22), 268, 276);
+      ctx.fillStyle = '#FFD23F';
+      ctx.fillText(String(m.name || '').toUpperCase().slice(0, 22), 264, 272);
+
+      // Badge pôle
+      const poleLabel = `PÔLE ${th.short}`;
+      ctx.font = 'bold 21px monospace';
+      const pw = ctx.measureText(poleLabel).width + 44;
+      ctx.fillStyle = th.accent;
+      roundRectPath(ctx, 266, 298, pw, 48, 24);
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#0A0A0D';
+      ctx.stroke();
+      ctx.fillStyle = th.ink;
+      ctx.fillText(poleLabel, 288, 329);
+
+      // Ligne pointillée
+      ctx.strokeStyle = 'rgba(255,255,255,0.38)';
+      ctx.lineWidth = 4;
+      ctx.setLineDash([14, 12]);
+      ctx.beginPath();
+      ctx.moveTo(44, 404);
+      ctx.lineTo(790, 404);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Métadonnées
+      const drawMeta = (label, value, x, y) => {
+        ctx.fillStyle = '#FFA6C9';
+        ctx.font = 'bold 19px monospace';
+        ctx.fillText(label, x, y);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 28px sans-serif';
+        ctx.fillText(String(value || '—').slice(0, 18), x, y + 40);
+      };
+      drawMeta('CAMPUS', m.campus, 44, 456);
+      drawMeta('FILIÈRE', m.level, 310, 456);
+      drawMeta('SAISON', '2026–2027', 580, 456);
+
+      // Vrai QR code scannable en bas à droite
+      const qx = 824, qy = 358, qs = 212;
+      ctx.fillStyle = '#0A0A0D';
+      roundRectPath(ctx, qx + 5, qy + 6, qs, qs + 34, 20);
+      ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      roundRectPath(ctx, qx, qy, qs, qs + 34, 20);
+      ctx.fill();
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = '#0A0A0D';
+      ctx.stroke();
+      drawQRCodeToCanvas(ctx, qrUrl, qx + 12, qy + 10, qs - 24);
+      ctx.fillStyle = '#0A0A0D';
+      ctx.font = 'bold 14px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('SCANNER POUR VÉRIFIER', qx + qs / 2, qy + qs + 20);
+      ctx.textAlign = 'left';
+
+      // Pied sombre
+      ctx.fillStyle = 'rgba(10,10,13,0.42)';
+      ctx.fillRect(0, H - 90, W, 90);
+      ctx.fillStyle = 'rgba(255,255,255,0.9)';
+      ctx.font = 'bold 19px monospace';
+      ctx.fillText('CLUBINFO-IUGET.CM · DOUALA, CAMEROUN', 44, H - 50);
+
+      ctx.restore();
+
+      // Contour global noir net
+      ctx.lineWidth = 10;
+      ctx.strokeStyle = '#0A0A0D';
+      roundRectPath(ctx, 6, 6, W - 36, H - 36, 38);
+      ctx.stroke();
+
       const url = canvas.toDataURL('image/png');
-      const a = Object.assign(document.createElement('a'), { href: url, download: 'carte-membre-gitia.png' });
+      const fname = `carte-membre-${String(m.id || 'gitia').toLowerCase().replace(/[^a-z0-9-]/g, '')}.png`;
+      const a = Object.assign(document.createElement('a'), { href: url, download: fname });
       document.body.appendChild(a);
       a.click();
       a.remove();
-      toast('Carte PNG téléchargée : carte-membre-gitia.png');
+      toast(`Carte HD téléchargée : ${fname}`);
     };
 
-    const renderPass = (m) => {
+    const resizePhotoSquare = (file) => new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('read_error'));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('img_error'));
+        img.onload = () => {
+          const c = document.createElement('canvas');
+          c.width = 240;
+          c.height = 240;
+          const ctx = c.getContext('2d');
+          const s = Math.max(240 / img.width, 240 / img.height);
+          const dw = img.width * s;
+          const dh = img.height * s;
+          ctx.drawImage(img, (240 - dw) / 2, (240 - dh) / 2, dw, dh);
+          resolve(c.toDataURL('image/jpeg', 0.86));
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    const renderPass = (m, skipSync = false) => {
+      const th = poleTheme(m.pole);
+      const isValidated = m.status === 'validated';
+      const verifyUrl = verifyUrlForMember(m.id);
       form.style.display = 'none';
       done.style.display = 'block';
       done.innerHTML = `
-        <div class="member-pass">
-          <div class="member-pass-top"><span>CLUB GIT/IA · IUGET</span><span>${esc(m.id)}</span></div>
-          <h3>${esc(m.name)}</h3>
-          <div>Pôle ${esc(m.pole)}</div>
-          <div class="member-pass-grid">
-            <div><span>Campus</span>${esc(m.campus)}</div>
-            <div><span>Filière</span>${esc(m.level)}</div>
-            <div><span>Saison</span>2026–2027</div>
+        <div class="mc-stage" id="${doneId}_stage">
+          <div class="mc-card ${th.cls}" id="${doneId}_card" role="button" tabindex="0" aria-label="Carte de membre de ${esc(m.name)} — cliquer pour retourner">
+            <div class="mc-face mc-front">
+              <div class="mc-sheen" aria-hidden="true"></div>
+              <div class="mc-band">
+                <div class="mc-brand">
+                  <span class="mc-logo-pill"><img src="assets/images/iuget_logo.png" alt="IUGET" /></span>
+                  <div class="mc-club-title">CLUB GIT/IA<small>IUGET · DOUALA</small></div>
+                </div>
+                <span class="mc-id-badge">${esc(m.id)}</span>
+              </div>
+
+              <div class="mc-body">
+                <div class="mc-avatar">
+                  ${m.photo ? `<img src="${m.photo}" alt="Photo de ${esc(m.name)}" />` : esc(getInitials(m.name))}
+                </div>
+                <div class="mc-info">
+                  <span class="mc-status ${isValidated ? 'ok' : ''}">${isValidated ? '✓ MEMBRE VALIDÉ' : '⏳ PROVISOIRE'}</span>
+                  <div class="mc-name">${esc(m.name)}</div>
+                  <span class="mc-pole-pill">PÔLE ${esc(th.short)}</span>
+                </div>
+                <svg class="mc-chip" viewBox="0 0 44 32" fill="none" aria-hidden="true">
+                  <rect x="2" y="2" width="40" height="28" rx="6" fill="#FFD23F" stroke="#0A0A0D" stroke-width="2.5"/>
+                  <line x1="15" y1="2" x2="15" y2="30" stroke="#0A0A0D" stroke-width="2"/>
+                  <line x1="29" y1="2" x2="29" y2="30" stroke="#0A0A0D" stroke-width="2"/>
+                  <line x1="2" y1="11" x2="42" y2="11" stroke="#0A0A0D" stroke-width="2"/>
+                  <line x1="2" y1="21" x2="42" y2="21" stroke="#0A0A0D" stroke-width="2"/>
+                </svg>
+              </div>
+
+              <div>
+                <div class="mc-foot">
+                  <div class="mc-meta"><span>Campus</span><strong>${esc(m.campus)}</strong></div>
+                  <div class="mc-meta"><span>Filière</span><strong>${esc(m.level)}</strong></div>
+                  <div class="mc-meta"><span>Saison</span><strong>2026–2027</strong></div>
+                </div>
+                <div class="mc-bottom-note">
+                  <span>CLUBINFO-IUGET.CM</span>
+                  <span>DOUALA · CAMEROUN</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="mc-face mc-back">
+              <div class="mc-magstripe">
+                <span>ACCÈS LABO GIT-02</span>
+                <span>IUGET</span>
+              </div>
+              <div class="mc-back-body">
+                <div class="mc-qr-box">
+                  <canvas class="mc-qr-canvas" id="${doneId}_qr" width="160" height="160" aria-label="QR code de vérification ${esc(m.id)}"></canvas>
+                  <span class="mc-qr-cap">SCANNER</span>
+                </div>
+                <div class="mc-back-text">
+                  <div><strong>PERMANENCES LABO</strong><br />Mer &amp; Ven · 14h30 – 17h30</div>
+                  <div><strong>VÉRIFICATION LIVE</strong><br />clubinfo-iuget.cm</div>
+                  <div class="mc-sign">Bureau Exécutif GIT/IA · Saison 2026–2027</div>
+                </div>
+              </div>
+              <div class="mc-barcode-row">
+                <div class="mc-barcode" aria-hidden="true"></div>
+                <code>${esc(m.id)}</code>
+              </div>
+            </div>
           </div>
         </div>
-        <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px">
-          <button type="button" class="btn btn-yellow btn-sm" id="${doneId}_png">↓ Télécharger en PNG</button>
-          <button type="button" class="btn btn-white btn-sm" id="${doneId}_edit">Modifier ma fiche</button>
+        <p class="mc-hint">Cliquez sur la carte pour voir le verso et le QR code scannable</p>
+        <input type="file" accept="image/*" id="${doneId}_photo_input" class="sr-only" />
+        <div class="mc-actions">
+          <button type="button" class="btn btn-yellow btn-sm" id="${doneId}_png">↓ PNG HD</button>
+          <button type="button" class="btn btn-white btn-sm" id="${doneId}_flip">↻ Retourner</button>
+          <button type="button" class="btn btn-pink btn-sm" id="${doneId}_photo">${m.photo ? '📷 Changer photo' : '📷 Photo'}</button>
+          <button type="button" class="btn btn-white btn-sm" id="${doneId}_copy">📋 Copier lien</button>
+          <button type="button" class="btn btn-white btn-sm" id="${doneId}_edit">✎ Modifier</button>
         </div>`;
+
+      const qrCanvas = $('#' + doneId + '_qr');
+      if (qrCanvas) {
+        const qctx = qrCanvas.getContext('2d');
+        drawQRCodeToCanvas(qctx, verifyUrl, 0, 0, qrCanvas.width);
+      }
+
+      const card = $('#' + doneId + '_card');
+      const stage = $('#' + doneId + '_stage');
+      const toggleFlip = () => card.classList.toggle('is-flipped');
+      card.addEventListener('click', toggleFlip);
+      card.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); toggleFlip(); }
+      });
+
+      if (window.matchMedia?.('(hover: hover) and (pointer: fine)').matches) {
+        stage.addEventListener('mousemove', (ev) => {
+          const r = stage.getBoundingClientRect();
+          const px = ((ev.clientX - r.left) / r.width) * 100;
+          const py = ((ev.clientY - r.top) / r.height) * 100;
+          const sheen = $('.mc-sheen', stage);
+          if (sheen) {
+            sheen.style.setProperty('--mx', `${px.toFixed(1)}%`);
+            sheen.style.setProperty('--my', `${py.toFixed(1)}%`);
+          }
+        });
+      }
+
+      $('#' + doneId + '_flip').addEventListener('click', toggleFlip);
       $('#' + doneId + '_png').addEventListener('click', () => downloadMemberCardPNG(m));
+      $('#' + doneId + '_copy').addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(verifyUrl);
+          toast('Lien de vérification copié !');
+        } catch {
+          toast(verifyUrl);
+        }
+      });
+
+      const photoInput = $('#' + doneId + '_photo_input');
+      $('#' + doneId + '_photo').addEventListener('click', () => photoInput.click());
+      photoInput.addEventListener('change', async () => {
+        const file = photoInput.files?.[0];
+        if (!file) return;
+        try {
+          m.photo = await resizePhotoSquare(file);
+          localStorage.setItem(KEYS.member, JSON.stringify(m));
+          renderPass(m, true);
+          burstConfetti(done);
+          toast('Photo ajoutée à votre carte de membre !');
+        } catch {
+          toast('Impossible de lire cette image.');
+        }
+      });
+
       $('#' + doneId + '_edit').addEventListener('click', () => {
         form.style.display = 'flex';
         done.style.display = 'none';
         localStorage.removeItem(KEYS.member);
       });
+
+      // Rafraîchit automatiquement le statut réel depuis MySQL
+      if (!skipSync && API.online && m.id && /^GIT-\d{4,6}$/.test(m.id)) {
+        apiFetch(`api/members.php?code=${encodeURIComponent(m.id)}`, { method: 'GET' }).then((res) => {
+          if (res.ok && res.data?.found && res.data.member?.status && res.data.member.status !== m.status) {
+            m.status = res.data.member.status;
+            localStorage.setItem(KEYS.member, JSON.stringify(m));
+            renderPass(m, true);
+          }
+        });
+      }
     };
 
     const saved = localStorage.getItem(KEYS.member);
@@ -1100,9 +1460,8 @@
     const vForm = $('#verifyBadgeForm');
     const vRes = $('#verifyResult');
     if (vForm && vRes) {
-      vForm.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const code = ($('#verifyCode').value || '').trim().toUpperCase();
+      const runVerify = async (rawCode) => {
+        const code = String(rawCode || '').trim().toUpperCase();
         if (!code) {
           toast('Entrez un code membre (ex. GIT-2026).');
           return;
@@ -1129,7 +1488,23 @@
             ${esc(m.name)} · Pôle ${esc(m.pole)} · ${esc(m.campus)} (${esc(m.level)})
           </div>`;
         if (isOk) burstConfetti(vRes);
+      };
+
+      vForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        runVerify($('#verifyCode').value);
       });
+
+      // Auto-vérification lors d'un scan QR (?verify=GIT-XXXX)
+      const qVerify = new URLSearchParams(window.location.search).get('verify');
+      if (qVerify) {
+        const clean = qVerify.trim().toUpperCase();
+        $('#verifyCode').value = clean;
+        setTimeout(() => {
+          $('#verifyBadge')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          runVerify(clean);
+        }, 250);
+      }
     }
   };
 
