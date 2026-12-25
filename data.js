@@ -278,34 +278,34 @@ window.GITIA_DATA = {
       nextTime: 'Publier un pack de 10 nouveaux challenges débutants accessibles dès la rentrée de première année.',
       mentorNote: 'Héberger notre propre arène CTF a transformé nos mercredis après-midi en véritables matchs d’équipe.',
       mentorAuthor: 'Patrick Essomba · Responsable Télécoms',
-      image: 'assets/images/event_hackathon.jpg',
-      alt: 'Étudiants en équipe lors d’un challenge CTF et hackathon'
+      image: 'assets/images/club_salle_tp.jpg',
+      alt: 'Étudiants sur postes informatiques en salle TP lors d’un atelier CTF'
     },
     {
       id: 'proj-radio-link',
       featured: false,
       cat: 'IoT',
       year: '2025',
-      status: 'Démontré sur scène',
+      status: 'Démontré au FabLab',
       duration: '9 semaines',
       poleId: 'iot',
-      bubble: '« Une liaison radio point-à-point entre deux bâtiments ! »',
+      bubble: '« Une liaison radio & télémétrie drone testée au FabLab ! »',
       bubbleCls: 'pink',
-      title: 'TÉLÉ-LINK CAMPUS',
+      title: 'TÉLÉ-LINK & DRONE LAB',
       meta: 'Stéphane, Thierry & Emmanuel · Inter-pôles',
       team: ['Stéphane Nguena (RF & Antennes)', 'Thierry Manga (Tests signal)', 'Emmanuel Tchouassi (Démo)'],
-      stack: ['LORA', 'ESP32', 'ANTENNE', 'PYTHON'],
-      details: 'Prototype de communication radio bidirectionnelle basse consommation pour la télémétrie d’urgence et les capteurs distribués.',
+      stack: ['LORA', 'ESP32', 'DRONE', 'PYTHON'],
+      details: 'Prototype de communication radio bidirectionnelle basse consommation pour la télémétrie drone, la robotique et les capteurs distribués.',
       story: [
-        'Présenté lors de la conférence télécoms annuelle, Télé-Link démontre comment transmettre des trames fiables sur plusieurs centaines de mètres sans réseau cellulaire.',
+        'Développé au FabLab de l’IUGET, Télé-Link démontre comment transmettre des trames fiables entre un drone et une station au sol sans réseau cellulaire.',
         'Une mallette de démonstration embarque deux modules radio, un analyseur série et une interface visuelle d’atténuation du signal.'
       ],
       whatBroke: 'Les murs en béton armé entre deux ailes du bâtiment réduisaient la portée de moitié avant le réglage de l’antenne.',
       nextTime: 'Coupler la liaison radio avec un réseau maillé (mesh) de 4 nœuds solaires répartis sur le campus.',
-      mentorNote: 'Le public a été bluffé de voir des messages de capteurs traverser l’amphithéâtre sans Wi-Fi ni 4G.',
+      mentorNote: 'Le public a été bluffé de voir les messages de télémétrie traverser la salle sans Wi-Fi ni 4G.',
       mentorAuthor: 'Emmanuel Tchouassi · Président',
-      image: 'assets/images/event_conference.jpg',
-      alt: 'Présentation du prototype Télé-Link sur scène'
+      image: 'assets/images/club_reunion_drone.jpg',
+      alt: 'Session FabLab autour du projet Télé-Link & Drone'
     }
   ],
 
@@ -391,14 +391,14 @@ window.GITIA_DATA = {
   ],
 
   GALLERY: [
-    { src: 'assets/images/hero_club_lab.jpg', cap: 'Séance prototypage au labo GIT/IA — Bonamoussadi', cat: 'Ateliers', date: 'Déc. 2026', tall: true },
-    { src: 'assets/images/event_workshop.jpg', cap: 'Atelier pratique Python & Data Science', cat: 'Ateliers', date: 'Nov. 2026', tall: false },
-    { src: 'assets/images/project_iot_solar.jpg', cap: 'Station météo solaire U-Sens assemblée', cat: 'Prototypes', date: 'Déc. 2026', tall: false },
-    { src: 'assets/images/event_hackathon.jpg', cap: 'Ambiance d’équipe au Hackathon annuel', cat: 'Hackathons', date: 'Janv. 2026', tall: false },
-    { src: 'assets/images/event_conference.jpg', cap: 'Présentation du prototype Télé-Link sur scène', cat: 'Compétitions', date: 'Fév. 2026', tall: false },
+    { src: 'assets/images/club_atelier_tableau.jpg', cap: 'Session collective au tableau — Labo GIT/IA', cat: 'Ateliers', date: 'Déc. 2026', tall: true },
+    { src: 'assets/images/club_salle_tp.jpg', cap: 'Atelier pratique en salle TP informatique — IUGET', cat: 'Ateliers', date: 'Déc. 2026', tall: false },
+    { src: 'assets/images/club_fablab_reunion.jpg', cap: 'Réunion technique & prototype mécanique au FabLab', cat: 'Prototypes', date: 'Déc. 2026', tall: false },
+    { src: 'assets/images/club_reunion_drone.jpg', cap: 'Assemblée du club & atelier robotique/drone', cat: 'Hackathons', date: 'Déc. 2026', tall: false },
     { src: 'assets/images/project_ai_agri.jpg', cap: 'Test terrain de l’app mobile AgriScan Tropiques', cat: 'Prototypes', date: 'Nov. 2026', tall: false },
+    { src: 'assets/images/project_iot_solar.jpg', cap: 'Station météo solaire U-Sens assemblée', cat: 'Prototypes', date: 'Déc. 2026', tall: false },
     { src: 'assets/images/project_telecom_net.jpg', cap: 'Brassage fibre optique & baie pédagogique', cat: 'Compétitions', date: 'Oct. 2026', tall: false },
-    { src: 'assets/images/project_campus_app.jpg', cap: 'Revue UI du portail IUGET Hub Étudiant', cat: 'Prototypes', date: 'Oct. 2026', tall: false }
+    { src: 'assets/images/project_campus_app.jpg', cap: 'Revue UI du portail IUGET Hub Étudiant', cat: 'Compétitions', date: 'Oct. 2026', tall: false }
   ],
 
   MENTORS: [
@@ -443,21 +443,21 @@ window.GITIA_DATA = {
       name: 'Aïcha Moussa',
       role: 'Alumni 2025 · Développeuse Mobile',
       quote: '« Le club m’a donné une vraie équipe, des délais réels et un premier projet en production. C’est grâce à IUGET Hub que j’ai décroché mon stage ! »',
-      image: 'assets/images/project_campus_app.jpg'
+      image: 'assets/images/club_salle_tp.jpg'
     },
     {
       init: 'JT',
       name: 'Junior Talla',
       role: 'Licence 3 · Génie Logiciel',
       quote: '« Je suis arrivé en 1re année sans savoir utiliser Git. Un an plus tard, j’anime les ateliers du mardi avec le pôle Web. »',
-      image: 'assets/images/event_workshop.jpg'
+      image: 'assets/images/club_atelier_tableau.jpg'
     },
     {
       init: 'MK',
       name: 'Mireille Kamga',
       role: 'BTS 2 · Génie Informatique',
       quote: '« Souder ma première carte et voir les données de U-Sens arriver en direct sur l’écran : c’est là que j’ai trouvé ma vocation. »',
-      image: 'assets/images/project_iot_solar.jpg'
+      image: 'assets/images/club_fablab_reunion.jpg'
     }
   ],
 

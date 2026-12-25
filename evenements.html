@@ -23,6 +23,11 @@
           Réservez votre place en un clic (sauvegarde locale) ou exportez chaque rendez-vous dans votre calendrier au format .ics.
         </p>
 
+        <div class="countdown-pill" id="eventCountdown" aria-live="off">
+          <span>⏱ PROCHAIN HACKATHON DANS :</span>
+          <strong id="cdText">--j --h --m --s</strong>
+        </div>
+
         <div class="filter-dock">
           <div class="filter-dock-group" id="eventsPageFilters">
             <span class="filter-dock-label">Type :</span>
@@ -40,7 +45,9 @@
       <div class="container">
         <div class="events-grid" id="eventsPageGrid"></div>
 
-        <div class="cobalt-strip" style="margin-top:48px">
+        <div id="monthlyChallenge"></div>
+
+        <div class="cobalt-strip" style="margin-top:42px">
           <div>
             <h3>VOUS VOULEZ ANIMER<br />UN ATELIER ?</h3>
             <p>Un sujet qui vous passionne, une démo ou un retour d'expérience de stage ? Proposez-le au bureau !</p>

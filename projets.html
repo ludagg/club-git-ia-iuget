@@ -29,18 +29,60 @@
 
     <section class="section">
       <div class="container">
-        <div class="filter-row" id="projetsPageFilters">
-          <button type="button" class="filter-pill active" data-filter="all">TOUS (6)</button>
-          <button type="button" class="filter-pill" data-filter="IA">IA</button>
-          <button type="button" class="filter-pill" data-filter="Web & Mobile">WEB &amp; MOBILE</button>
-          <button type="button" class="filter-pill" data-filter="Télécoms">TÉLÉCOMS</button>
-          <button type="button" class="filter-pill" data-filter="IoT">IOT</button>
+        <div class="res-toolbar">
+          <div class="filter-row" style="margin-bottom:0" id="projetsPageFilters">
+            <button type="button" class="filter-pill active" data-filter="all">TOUS</button>
+            <button type="button" class="filter-pill" data-filter="IA">IA</button>
+            <button type="button" class="filter-pill" data-filter="Web & Mobile">WEB &amp; MOBILE</button>
+            <button type="button" class="filter-pill" data-filter="Télécoms">TÉLÉCOMS</button>
+            <button type="button" class="filter-pill" data-filter="IoT">IOT</button>
+          </div>
+          <button type="button" class="btn btn-yellow btn-sm" id="openProposeModal">+ Proposer un projet</button>
         </div>
 
         <div class="projects-grid-3" id="projetsPageGrid"></div>
       </div>
     </section>
   </main>
+
+  <div class="modal-backdrop" id="proposeModal" role="dialog" aria-modal="true" aria-labelledby="proposeTitle">
+    <div class="modal-box" style="max-width:560px">
+      <button type="button" class="modal-close" data-close="proposeModal" aria-label="Fermer">✕</button>
+      <span class="pill-tag" style="background:var(--yellow)">PROPOSER UN BUILD</span>
+      <h2 id="proposeTitle" class="display-h2" style="font-size:1.55rem;margin:10px 0 6px">NOUVEAU PROJET ÉTUDIANT</h2>
+      <p style="font-size:0.9rem;color:var(--ink-2);margin-bottom:18px">Ajoutez votre idée pour recruter une équipe au labo (sauvegarde locale dans votre navigateur).</p>
+      <form class="form-stack" id="proposeForm" novalidate>
+        <div class="field">
+          <label for="prTitle">Nom du projet *</label>
+          <input id="prTitle" class="input" placeholder="Ex. CampusBus Tracker" required />
+        </div>
+        <div class="form-row-2">
+          <div class="field">
+            <label for="prCat">Catégorie *</label>
+            <select id="prCat" class="input">
+              <option value="Web & Mobile">Web &amp; Mobile</option>
+              <option value="IA">IA</option>
+              <option value="Télécoms">Télécoms</option>
+              <option value="IoT">IoT</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="prAuthor">Porteur(s) *</label>
+            <input id="prAuthor" class="input" placeholder="Ex. Marc & Aline · L2" required />
+          </div>
+        </div>
+        <div class="field">
+          <label for="prStack">Technologies (séparées par des virgules) *</label>
+          <input id="prStack" class="input" placeholder="Ex. React, Node.js, Leaflet" required />
+        </div>
+        <div class="field">
+          <label for="prPitch">Pitch en une phrase *</label>
+          <textarea id="prPitch" class="input" rows="2" placeholder="Quel problème résout votre projet ?" required></textarea>
+        </div>
+        <button type="submit" class="btn btn-cobalt" style="width:100%">Publier sur le mur du labo →</button>
+      </form>
+    </div>
+  </div>
 
   <div id="siteFooter"></div>
 

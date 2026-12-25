@@ -129,6 +129,98 @@
       }
     }
 
+    const downloadMemberCardPNG = (m) => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 900;
+      canvas.height = 520;
+      const ctx = canvas.getContext('2d');
+
+      // Cobalt background + thick ink border
+      ctx.fillStyle = '#0A0A0D';
+      ctx.fillRect(10, 10, 886, 506);
+      ctx.fillStyle = '#152BFF';
+      ctx.fillRect(0, 0, 886, 506);
+      ctx.lineWidth = 10;
+      ctx.strokeStyle = '#0A0A0D';
+      ctx.strokeRect(5, 5, 876, 496);
+
+      // Yellow accent strip
+      ctx.fillStyle = '#FFD23F';
+      ctx.fillRect(10, 10, 866, 78);
+      ctx.fillStyle = '#0A0A0D';
+      ctx.fillRect(10, 86, 866, 6);
+
+      ctx.font = 'bold 30px sans-serif';
+      ctx.fillText('CLUB GIT/IA · IUGET', 44, 60);
+      ctx.font = 'bold 24px monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText(m.id, 842, 58);
+
+      // Member name & pole
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#FFD23F';
+      ctx.font = 'bold 52px sans-serif';
+      ctx.fillText(m.name.toUpperCase().slice(0, 22), 44, 195);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 28px sans-serif';
+      ctx.fillText(`Pôle ${m.pole}`, 44, 245);
+
+      // Divider
+      ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+      ctx.lineWidth = 3;
+      ctx.setLineDash([12, 10]);
+      ctx.beginPath();
+      ctx.moveTo(44, 300);
+      ctx.lineTo(640, 300);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Metadata grid
+      const drawMeta = (label, value, x) => {
+        ctx.fillStyle = '#FFA6C9';
+        ctx.font = 'bold 18px monospace';
+        ctx.fillText(label, x, 355);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 25px sans-serif';
+        ctx.fillText(String(value).slice(0, 18), x, 394);
+      };
+      drawMeta('CAMPUS', m.campus, 44);
+      drawMeta('FILIÈRE', m.level, 250);
+      drawMeta('SAISON', '2026–2027', 485);
+
+      ctx.fillStyle = 'rgba(255,255,255,0.75)';
+      ctx.font = '18px monospace';
+      ctx.fillText('CARTE PROVISOIRE · DOUALA, CAMEROUN', 44, 462);
+
+      // Decorative geometric QR-style badge
+      const qx = 690, qy = 305, qs = 152;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(qx, qy, qs, qs);
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = '#0A0A0D';
+      ctx.strokeRect(qx, qy, qs, qs);
+      let seed = 0;
+      for (const ch of (m.id + m.name)) seed = (seed * 31 + ch.charCodeAt(0)) & 0xffff;
+      ctx.fillStyle = '#0A0A0D';
+      const cell = 16;
+      for (let r = 0; r < 7; r++) {
+        for (let c = 0; c < 7; c++) {
+          const isCorner = (r < 2 && c < 2) || (r < 2 && c > 4) || (r > 4 && c < 2);
+          seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+          if (isCorner || (seed % 3 === 0)) {
+            ctx.fillRect(qx + 20 + c * cell, qy + 20 + r * cell, cell - 2, cell - 2);
+          }
+        }
+      }
+
+      const url = canvas.toDataURL('image/png');
+      const a = Object.assign(document.createElement('a'), { href: url, download: 'carte-membre-gitia.png' });
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      toast('Carte PNG téléchargée : carte-membre-gitia.png');
+    };
+
     const renderPass = (m) => {
       form.style.display = 'none';
       done.style.display = 'block';
@@ -143,7 +235,11 @@
             <div><span>Saison</span>2026–2027</div>
           </div>
         </div>
-        <button type="button" class="btn btn-white btn-sm" id="${doneId}_edit" style="margin-top:16px">Modifier ma fiche</button>`;
+        <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px">
+          <button type="button" class="btn btn-yellow btn-sm" id="${doneId}_png">↓ Télécharger en PNG</button>
+          <button type="button" class="btn btn-white btn-sm" id="${doneId}_edit">Modifier ma fiche</button>
+        </div>`;
+      $('#' + doneId + '_png').addEventListener('click', () => downloadMemberCardPNG(m));
       $('#' + doneId + '_edit').addEventListener('click', () => {
         form.style.display = 'flex';
         done.style.display = 'none';
@@ -324,6 +420,95 @@
       domain = b.dataset.domain;
       render();
     }));
+
+    /* Quiz interactif "Quel pôle est fait pour moi ?" */
+    const quizBox = $('#poleQuizCard');
+    if (quizBox) {
+      const QUESTIONS = [
+        {
+          q: '1/3 · Qu’est-ce qui t’attire le plus au labo ?',
+          opts: [
+            { pole: 'web', title: 'DESIGN & APPLICATIONS', desc: 'Créer des sites et apps mobiles rapides et beaux.' },
+            { pole: 'ia', title: 'INTELLIGENCE & DONNÉES', desc: 'Apprendre à une machine à reconnaître ou prédire.' },
+            { pole: 'telecom', title: 'RÉSEAUX & SÉCURITÉ', desc: 'Comprendre internet, la fibre et les challenges CTF.' },
+            { pole: 'iot', title: 'ROBOTS & ÉLECTRONIQUE', desc: 'Souder des capteurs, drones et objets connectés.' }
+          ]
+        },
+        {
+          q: '2/3 · Quel outil as-tu le plus envie de maîtriser ?',
+          opts: [
+            { pole: 'web', title: 'REACT & FLUTTER', desc: 'Interfaces interactives et APIs modernes.' },
+            { pole: 'ia', title: 'PYTHON & PYTORCH', desc: 'Notebooks, datasets et modèles de vision.' },
+            { pole: 'telecom', title: 'CISCO & WIRESHARK', desc: 'Routeurs, VLANs, Linux et forensic réseau.' },
+            { pole: 'iot', title: 'ESP32 & MQTT', desc: 'Microcontrôleurs, énergie solaire et télémétrie.' }
+          ]
+        },
+        {
+          q: '3/3 · Ton projet de rêve pour l’IUGET ?',
+          opts: [
+            { pole: 'web', title: 'PORTAIL ÉTUDIANT', desc: 'Une app utilisée par tout le campus chaque jour.' },
+            { pole: 'ia', title: 'DIAGNOSTIC IA', desc: 'Un outil intelligent qui aide les producteurs locaux.' },
+            { pole: 'telecom', title: 'ARÈNE CYBERSÉCURITÉ', desc: 'Défendre le réseau du labo et gagner des CTF.' },
+            { pole: 'iot', title: 'STATION CONNECTÉE', desc: 'Un prototype solaire autonome sur le toit du campus.' }
+          ]
+        }
+      ];
+
+      let step = 0;
+      const scores = { web: 0, ia: 0, telecom: 0, iot: 0 };
+
+      const renderQuiz = () => {
+        if (step < QUESTIONS.length) {
+          const cur = QUESTIONS[step];
+          quizBox.innerHTML = `
+            <div class="quiz-top">
+              <div>
+                <span class="pill-tag" style="background:var(--yellow)">QUIZ EXPRESS · 30 SEC</span>
+                <h2 class="quiz-title" style="margin-top:10px">QUEL PÔLE EST <span class="text-cobalt">FAIT POUR TOI ?</span></h2>
+              </div>
+              <span class="pill-tag">ÉTAPE ${step + 1} / ${QUESTIONS.length}</span>
+            </div>
+            <p class="quiz-question">${esc(cur.q)}</p>
+            <div class="quiz-options">
+              ${cur.opts.map((o) => `
+                <button type="button" class="quiz-opt" data-qpole="${o.pole}">
+                  <strong>${esc(o.title)}</strong>
+                  <span>${esc(o.desc)}</span>
+                </button>`).join('')}
+            </div>`;
+          $$('[data-qpole]', quizBox).forEach((btn) => btn.addEventListener('click', () => {
+            scores[btn.dataset.qpole] += 1;
+            step += 1;
+            renderQuiz();
+          }));
+        } else {
+          const winnerId = Object.entries(scores).sort((a, b) => b[1] - a[1])[0][0];
+          const p = D.POLES.find((x) => x.id === winnerId) || D.POLES[0];
+          quizBox.innerHTML = `
+            <div class="quiz-top">
+              <span class="pill-tag" style="background:var(--pink)">RÉSULTAT DU QUIZ</span>
+              <button type="button" class="btn btn-white btn-sm" id="quizReset">↺ Recommencer</button>
+            </div>
+            <div class="quiz-result ${p.theme}">
+              <div>
+                <h2 class="display-h2" style="font-size:1.9rem;margin-bottom:8px">TON PÔLE : ${esc(p.title)}</h2>
+                <p style="margin-bottom:18px">${esc(p.longDesc)}</p>
+                <div style="display:flex;flex-wrap:wrap;gap:10px">
+                  <a href="pole.html?id=${encodeURIComponent(p.id)}" class="btn btn-white btn-sm">Voir le programme →</a>
+                  <a href="adhesion.html?pole=${encodeURIComponent(p.domain)}" class="btn ${p.theme === 'bg-yellow' ? 'btn-cobalt' : 'btn-yellow'} btn-sm">Rejoindre ce pôle</a>
+                </div>
+              </div>
+              <div class="quiz-result-photo"><img src="${p.image}" alt="${esc(p.alt)}" /></div>
+            </div>`;
+          $('#quizReset').addEventListener('click', () => {
+            step = 0;
+            scores.web = scores.ia = scores.telecom = scores.iot = 0;
+            renderQuiz();
+          });
+        }
+      };
+      renderQuiz();
+    }
   };
 
   /* ------------------------------------------------------------------------
@@ -377,6 +562,19 @@
      Initialiseur : NOS PROJETS (projets.html)
      ------------------------------------------------------------------------ */
   const initProjetsPage = () => {
+    const CUSTOM_KEY = 'gitia_custom_projects';
+    const getCustom = () => {
+      try { return JSON.parse(localStorage.getItem(CUSTOM_KEY) || '[]'); } catch { return []; }
+    };
+    const saveCustom = (arr) => localStorage.setItem(CUSTOM_KEY, JSON.stringify(arr));
+
+    const defaultImgForCat = (cat) => ({
+      IA: 'assets/images/project_ai_agri.jpg',
+      'Web & Mobile': 'assets/images/project_campus_app.jpg',
+      Télécoms: 'assets/images/project_telecom_net.jpg',
+      IoT: 'assets/images/project_iot_solar.jpg'
+    }[cat] || 'assets/images/club_fablab_reunion.jpg');
+
     const feat = D.PROJECTS.find((p) => p.featured) || D.PROJECTS[0];
     $('#featuredProjectBox').innerHTML = `
       <div class="featured-project-card">
@@ -392,16 +590,67 @@
 
     let filter = 'all';
     const render = () => {
-      const list = filter === 'all' ? D.PROJECTS : D.PROJECTS.filter((p) => p.cat === filter);
-      $('#projetsPageGrid').innerHTML = list.map(projectCardHTML).join('');
+      const custom = getCustom();
+      const all = [...custom, ...D.PROJECTS];
+      const list = filter === 'all' ? all : all.filter((p) => p.cat === filter);
+      $('#projetsPageGrid').innerHTML = list.map((p) => {
+        if (p.isCustom) {
+          return `
+            <article class="project-card">
+              <div class="project-photo-wrap">
+                <span class="proj-new-badge">NOUVEAU</span>
+                <div class="project-photo"><img src="${esc(p.image)}" alt="${esc(p.title)}" /></div>
+                <div class="project-bubble yellow">${esc(p.bubble)}</div>
+              </div>
+              <div class="project-body">
+                <h3>${esc(p.title)}</h3>
+                <div class="project-meta">${esc(p.meta)}</div>
+                <div class="project-tags">${p.stack.map((t) => `<span class="pill-tag">${esc(t)}</span>`).join('')}</div>
+              </div>
+            </article>`;
+        }
+        return projectCardHTML(p);
+      }).join('');
     };
     render();
+
     $$('#projetsPageFilters .filter-pill').forEach((b) => b.addEventListener('click', () => {
       $$('#projetsPageFilters .filter-pill').forEach((x) => x.classList.remove('active'));
       b.classList.add('active');
       filter = b.dataset.filter;
       render();
     }));
+
+    $('#openProposeModal')?.addEventListener('click', () => G.openModal('proposeModal'));
+    $('#proposeForm')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const title = $('#prTitle').value.trim();
+      const cat = $('#prCat').value;
+      const author = $('#prAuthor').value.trim();
+      const stackRaw = $('#prStack').value.trim();
+      const pitch = $('#prPitch').value.trim();
+      if (!title || !author || !stackRaw || !pitch) {
+        toast('Merci de remplir tous les champs (*).');
+        return;
+      }
+      const item = {
+        id: `custom-${Date.now()}`,
+        isCustom: true,
+        cat,
+        title: title.toUpperCase(),
+        meta: `${author} · Proposition membre`,
+        bubble: `« ${pitch} »`,
+        stack: stackRaw.split(',').map((s) => s.trim().toUpperCase()).filter(Boolean).slice(0, 4),
+        image: defaultImgForCat(cat)
+      };
+      saveCustom([item, ...getCustom()]);
+      e.target.reset();
+      G.closeModal('proposeModal');
+      filter = 'all';
+      $$('#projetsPageFilters .filter-pill').forEach((x) => x.classList.toggle('active', x.dataset.filter === 'all'));
+      render();
+      toast(`Projet « ${title} » ajouté sur le mur du labo !`);
+    });
   };
 
   /* ------------------------------------------------------------------------
@@ -484,6 +733,71 @@
       filter = b.dataset.filter;
       render();
     }));
+
+    /* Compte à rebours vers le prochain événement */
+    const cdEl = $('#cdText');
+    if (cdEl) {
+      const target = D.EVENTS
+        .map((e) => new Date(e.start).getTime())
+        .filter((t) => t > Date.now())
+        .sort((a, b) => a - b)[0] || (Date.now() + 20 * 86400000);
+      const pad = (n) => String(n).padStart(2, '0');
+      const tick = () => {
+        const d = Math.max(0, target - Date.now());
+        const days = Math.floor(d / 86400000);
+        const hrs = Math.floor((d / 3600000) % 24);
+        const mins = Math.floor((d / 60000) % 60);
+        const secs = Math.floor((d / 1000) % 60);
+        cdEl.textContent = `${pad(days)}j ${pad(hrs)}h ${pad(mins)}m ${pad(secs)}s`;
+      };
+      tick();
+      setInterval(tick, 1000);
+    }
+
+    /* Défi du Mois */
+    const chalBox = $('#monthlyChallenge');
+    if (chalBox) {
+      const CHAL_KEY = 'gitia_challenge_joined';
+      const renderChal = () => {
+        const joined = localStorage.getItem(CHAL_KEY) === '1';
+        const participants = 19 + (joined ? 1 : 0);
+        chalBox.innerHTML = `
+          <article class="challenge-card">
+            <div>
+              <span class="pill-tag" style="background:var(--yellow)">⚡ DÉFI DU MOIS · MINI-CHALLENGE DU LABO</span>
+              <h2>RACCOURCISSEUR D'URL<br />OU CLASSIFIEUR PYTHON EN 48H</h2>
+              <p>
+                Choisissez votre piste : une API propre qui raccourcit des liens avec statistiques de clics
+                (Web), OU un mini-classifieur d'images/textes avec Scikit-Learn (IA). Démo vendredi au labo !
+              </p>
+              <div style="display:flex;flex-wrap:wrap;gap:8px">
+                <span class="pill-tag">SOLO OU DUO</span>
+                <span class="pill-tag">DÉPÔT GITHUB</span>
+                <span class="pill-tag">REMISE : 15 JANV.</span>
+              </div>
+            </div>
+            <div class="challenge-side">
+              <span style="font-family:var(--font-mono);font-size:11px;font-weight:700;color:var(--ink-3)">RÉCOMPENSE LABO</span>
+              <div class="challenge-points">+150 PTS</div>
+              <div class="challenge-spec">${participants} ÉTUDIANTS INSCRITS</div>
+              <button type="button" class="btn ${joined ? 'btn-done' : 'btn-cobalt'}" id="chalToggleBtn" style="width:100%;margin-top:6px">
+                ${joined ? '✓ Inscrit au défi (annuler)' : 'Participer au défi →'}
+              </button>
+            </div>
+          </article>`;
+        $('#chalToggleBtn').addEventListener('click', () => {
+          if (joined) {
+            localStorage.removeItem(CHAL_KEY);
+            toast('Participation au défi retirée.');
+          } else {
+            localStorage.setItem(CHAL_KEY, '1');
+            toast('Inscription au Défi du Mois confirmée !');
+          }
+          renderChal();
+        });
+      };
+      renderChal();
+    }
   };
 
   /* ------------------------------------------------------------------------
