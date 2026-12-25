@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nos Projets — Club GIT/IA · IUGET</title>
+  <meta name="description" content="Tous les projets logiciels, IA, télécoms et IoT construits par les étudiants du Club GIT/IA · IUGET." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="assets/images/club_emblem.svg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-page="projets">
+  <div id="siteNav"></div>
+
+  <main>
+    <section class="page-hero hero-cobalt">
+      <div class="container">
+        <div class="breadcrumb"><a href="index.html">Accueil</a> <span>/</span> <span>Projets</span></div>
+        <h1 class="page-hero-title">CONÇU AU LABO.<br /><span class="text-yellow">TESTÉ SUR LE CAMPUS.</span></h1>
+        <p class="page-hero-lead">
+          Six réalisations documentées, ouvertes aux nouveaux contributeurs. Cliquez sur une carte pour lire l'histoire complète du build.
+        </p>
+
+        <div id="featuredProjectBox"></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="filter-row" id="projetsPageFilters">
+          <button type="button" class="filter-pill active" data-filter="all">TOUS (6)</button>
+          <button type="button" class="filter-pill" data-filter="IA">IA</button>
+          <button type="button" class="filter-pill" data-filter="Web & Mobile">WEB &amp; MOBILE</button>
+          <button type="button" class="filter-pill" data-filter="Télécoms">TÉLÉCOMS</button>
+          <button type="button" class="filter-pill" data-filter="IoT">IOT</button>
+        </div>
+
+        <div class="projects-grid-3" id="projetsPageGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="siteFooter"></div>
+
+  <script src="data.js"></script>
+  <script src="shared.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

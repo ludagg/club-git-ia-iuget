@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>À propos &amp; Bureau — Club GIT/IA · IUGET</title>
+  <meta name="description" content="Histoire, méthode de séance, bureau exécutif et palmarès du Club GIT/IA de l'IUGET à Douala." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="assets/images/club_emblem.svg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-page="apropos">
+  <div id="siteNav"></div>
+
+  <main>
+    <section class="page-hero hero-cobalt">
+      <div class="container">
+        <div class="breadcrumb"><a href="index.html">Accueil</a> <span>/</span> <span>À propos</span></div>
+        <h1 class="page-hero-title">D'UNE SALLE DE TP<br /><span class="text-yellow">AU LABO DE L'IUGET</span></h1>
+        <p class="page-hero-lead">
+          Depuis 2018, le Club GIT/IA réunit les étudiants de l'ISTTI et de South Polytech autour d'une idée simple :
+          apprendre la tech en construisant pour de vrai.
+        </p>
+
+        <div class="hero-frame-photo">
+          <img src="assets/images/hero_club_lab.jpg" alt="Séance collaborative au laboratoire GIT/IA de l'IUGET" />
+          <span class="hero-frame-pill">FONDÉ EN 2018 · DOUALA, CAMEROUN</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="sec-top">
+          <h2 class="display-h2">NOTRE <span class="text-cobalt">HISTOIRE</span></h2>
+          <p class="sec-desc">Quatre étapes clés qui ont transformé un groupe d'entraide étudiant en grand club d'ingénierie.</p>
+        </div>
+        <div class="milestones-grid" id="milestonesGrid"></div>
+      </div>
+    </section>
+
+    <section class="section section-lilac">
+      <div class="container">
+        <div class="sec-top">
+          <h2 class="display-h2">ANATOMIE D'UNE<br /><span class="text-tomato">SÉANCE DE 2H30</span></h2>
+          <p class="sec-desc">Pas de diapositives interminables. Voici comment se déroule concrètement chaque atelier hebdomadaire.</p>
+        </div>
+
+        <div class="anatomy-bar">
+          <div class="anatomy-seg seg-yellow">15 MIN · DÉMO</div>
+          <div class="anatomy-seg seg-cobalt">75 MIN · BUILD</div>
+          <div class="anatomy-seg seg-tomato">40 MIN · TESTS &amp; DEBUG</div>
+          <div class="anatomy-seg seg-pink">20 MIN · PITCH</div>
+        </div>
+
+        <div class="anatomy-cols">
+          <article class="anatomy-col">
+            <h3>1. BRIEF &amp; DÉMO</h3>
+            <p>Le responsable de pôle montre le résultat visé et pose le défi du jour en 15 minutes chrono.</p>
+          </article>
+          <article class="anatomy-col">
+            <h3>2. PRATIQUE PURE</h3>
+            <p>Code, câblage ESP32, configuration réseau ou notebook Python : tout le monde met les mains dedans.</p>
+          </article>
+          <article class="anatomy-col">
+            <h3>3. TESTS &amp; REVUE</h3>
+            <p>On traque les bugs en équipe, on passe par Git et on vérifie que ça tient la charge.</p>
+          </article>
+          <article class="anatomy-col">
+            <h3>4. DÉMO &amp; PITCH</h3>
+            <p>Chaque groupe montre son avancée en 2 minutes et fixe l'objectif de la semaine suivante.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="sec-top">
+          <h2 class="display-h2">LE BUREAU <span class="text-cobalt">EXÉCUTIF</span></h2>
+          <p class="sec-desc">Les 8 étudiants élus pour coordonner les pôles, les hackathons et les partenariats en 2026–2027.</p>
+        </div>
+        <div class="mentors-grid" id="bureauGrid"></div>
+      </div>
+    </section>
+
+    <section class="section section-lilac">
+      <div class="container">
+        <div class="sec-top">
+          <h2 class="display-h2">NOS <span class="text-tomato">TROPHÉES</span></h2>
+          <p class="sec-desc">Le fruit du travail régulier des membres en compétition inter-universitaire.</p>
+        </div>
+        <div class="awards-grid" id="awardsGrid"></div>
+
+        <div class="cobalt-strip" style="margin-top:42px">
+          <div>
+            <h3>UN LABO OUVERT.<br />TOUJOURS ACTIF.</h3>
+            <p>Des engagements simples pour progresser dans la meilleure ambiance à l'IUGET.</p>
+          </div>
+          <div class="cobalt-perks">
+            <div class="cobalt-perk"><span class="perk-dot">01</span>185+ membres actifs</div>
+            <div class="cobalt-perk"><span class="perk-dot">02</span>4 pôles complémentaires</div>
+            <div class="cobalt-perk"><span class="perk-dot">03</span>Permanences Mer &amp; Ven</div>
+            <div class="cobalt-perk"><span class="perk-dot">04</span>Aligné accréditation DASCA</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="siteFooter"></div>
+
+  <script src="data.js"></script>
+  <script src="shared.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Adhésion, Contact &amp; Partenariats — Club GIT/IA · IUGET</title>
+  <meta name="description" content="Rejoignez le Club GIT/IA de l'IUGET, obtenez votre carte de membre numérique ou devenez entreprise partenaire." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="assets/images/club_emblem.svg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-page="adhesion">
+  <div id="siteNav"></div>
+
+  <main>
+    <section class="page-hero hero-cobalt">
+      <div class="container">
+        <div class="breadcrumb"><a href="index.html">Accueil</a> <span>/</span> <span>Adhésion &amp; Contact</span></div>
+        <h1 class="page-hero-title">UNE SÉANCE.<br /><span class="text-yellow">UN PREMIER PROJET.</span></h1>
+        <p class="page-hero-lead">
+          Remplissez votre inscription ci-dessous pour générer instantanément votre carte de membre provisoire et réserver votre place au laboratoire.
+        </p>
+
+        <div class="trial-grid">
+          <div>
+            <div class="trial-photo">
+              <img src="assets/images/hero_club_lab.jpg" alt="Séance d'accueil au laboratoire GIT/IA" />
+            </div>
+            <div class="trial-card" style="padding:22px 24px">
+              <h3 style="font-family:var(--font-display);font-size:1.05rem;margin-bottom:10px">CE QUI SE PASSE ENSUITE</h3>
+              <ul style="display:flex;flex-direction:column;gap:8px;font-size:0.92rem;font-weight:600">
+                <li>1. Votre carte de membre numérique apparaît immédiatement.</li>
+                <li>2. Passez à la permanence (Mer ou Ven, 14h30 – 17h30).</li>
+                <li>3. Intégrez l'équipe du pôle choisi et démarrez votre premier build !</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="trial-card">
+            <h2 style="font-family:var(--font-display);font-size:1.55rem;margin-bottom:6px">RÉSERVER MA PLACE</h2>
+            <p style="font-size:0.9rem;color:var(--ink-2);margin-bottom:18px">Aucun paiement en ligne. Confirmation rapide au labo.</p>
+
+            <form class="form-stack" id="joinPageForm" novalidate>
+              <div class="form-row-2">
+                <div class="field">
+                  <label for="jpName">Nom complet *</label>
+                  <input id="jpName" class="input" placeholder="Ex. Amina Kouam" required />
+                </div>
+                <div class="field">
+                  <label for="jpPhone">WhatsApp *</label>
+                  <input id="jpPhone" type="tel" class="input" placeholder="+237 6XX XX XX XX" required />
+                </div>
+              </div>
+              <div class="field">
+                <label for="jpEmail">Adresse email *</label>
+                <input id="jpEmail" type="email" class="input" placeholder="amina@exemple.cm" required />
+              </div>
+              <div class="form-row-2">
+                <div class="field">
+                  <label for="jpCampus">Campus *</label>
+                  <select id="jpCampus" class="input">
+                    <option>Bonamoussadi</option>
+                    <option>Logbessou</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="jpLevel">Niveau &amp; filière *</label>
+                  <input id="jpLevel" class="input" placeholder="Ex. Licence 2 · GL" required />
+                </div>
+              </div>
+              <div class="field">
+                <label for="jpPole">Pôle souhaité *</label>
+                <select id="jpPole" class="input">
+                  <option value="Web & Mobile">Web &amp; Mobile</option>
+                  <option value="IA & Data">IA &amp; Data</option>
+                  <option value="Télécoms & Cyber">Télécoms &amp; Cyber</option>
+                  <option value="IoT & Embarqué">IoT &amp; Embarqué</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="jpNote">Objectifs (facultatif)</label>
+                <textarea id="jpNote" class="input" rows="2" placeholder="Projet ou compétence que vous voulez explorer…"></textarea>
+              </div>
+              <button type="submit" class="btn btn-yellow" style="width:100%">Générer ma carte de membre →</button>
+            </form>
+            <div id="joinPageDone" style="display:none"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="sec-top">
+          <h2 class="display-h2">PASSER <span class="text-cobalt">AU LABO</span></h2>
+          <p class="sec-desc">Deux campus à Douala, des permanences ouvertes chaque semaine.</p>
+        </div>
+        <div class="visit-grid">
+          <div class="trial-photo" style="margin-bottom:0;aspect-ratio:16/9.5">
+            <img src="assets/images/event_hackathon.jpg" alt="Étudiants au campus IUGET de Bonamoussadi" />
+          </div>
+          <div class="visit-card">
+            <div class="visit-row"><span>Campus principal</span><strong>IUGET — Bonamoussadi, Rond-point MAETUR</strong></div>
+            <div class="visit-row"><span>Second site</span><strong>Campus Logbessou, Douala</strong></div>
+            <div class="visit-row"><span>Permanences</span><strong>Mercredi &amp; Vendredi · 14h30 – 17h30 (Salle TP GIT-02)</strong></div>
+            <div class="visit-row"><span>Email officiel</span><strong>club.gitia@iuget.cm</strong></div>
+            <div class="visit-row"><span>Adresse postale</span><strong>BP 5419 Douala, Cameroun</strong></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-lilac" id="partenariats">
+      <div class="container">
+        <div class="sec-top">
+          <h2 class="display-h2">FORMULES <span class="text-tomato">PARTENAIRES</span></h2>
+          <p class="sec-desc">Entreprises tech, opérateurs télécoms, startups : soutenez les futurs ingénieurs de l'IUGET.</p>
+        </div>
+        <div class="tiers-grid" id="tiersGrid"></div>
+      </div>
+    </section>
+
+    <section class="section" id="contact-form">
+      <div class="container" style="max-width:780px">
+        <div class="sec-top center">
+          <h2 class="display-h2">ÉCRIRE <span class="text-cobalt">AU BUREAU</span></h2>
+          <p class="sec-desc">Question, proposition d'atelier, partenariat ou sponsoring : réponse sous 48 h.</p>
+        </div>
+        <div class="trial-card">
+          <form class="form-stack" id="directContactForm" novalidate>
+            <div class="form-row-2">
+              <div class="field"><label for="cName">Nom complet *</label><input id="cName" class="input" placeholder="Samuel Ndi" required /></div>
+              <div class="field"><label for="cEmail">Email *</label><input id="cEmail" type="email" class="input" placeholder="nom@exemple.cm" required /></div>
+            </div>
+            <div class="field">
+              <label for="cSubject">Objet *</label>
+              <select id="cSubject" class="input">
+                <option value="Partenariat">Partenariat entreprise / sponsoring</option>
+                <option value="Atelier">Proposer un atelier ou un talk</option>
+                <option value="Projet">Proposer un projet</option>
+                <option value="Question">Question générale</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="cMsg">Message *</label>
+              <textarea id="cMsg" class="input" rows="4" placeholder="Parlez-nous de votre demande…" required></textarea>
+            </div>
+            <button type="submit" class="btn btn-cobalt" style="width:100%">Envoyer le message →</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="siteFooter"></div>
+
+  <script src="data.js"></script>
+  <script src="shared.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

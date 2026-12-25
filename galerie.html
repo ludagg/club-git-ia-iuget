@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Galerie Photo — Club GIT/IA · IUGET</title>
+  <meta name="description" content="Souvenirs d'ateliers, hackathons, compétitions et prototypes du Club GIT/IA · IUGET." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="assets/images/club_emblem.svg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-page="galerie">
+  <div id="siteNav"></div>
+
+  <main>
+    <section class="page-hero hero-cobalt">
+      <div class="container">
+        <div class="breadcrumb"><a href="index.html">Accueil</a> <span>/</span> <span>Galerie</span></div>
+        <h1 class="page-hero-title">LA VIE AU LABO,<br /><span class="text-yellow">SANS FILTRE.</span></h1>
+        <p class="page-hero-lead">
+          Vraies séances, vrais prototypes, vraie ambiance. Cliquez sur une carte pour ouvrir la photo en plein écran.
+        </p>
+
+        <div class="filter-dock">
+          <div class="filter-dock-group" id="galerieFilters">
+            <span class="filter-dock-label">Catégorie :</span>
+            <button type="button" class="filter-pill active" data-filter="all">TOUTES (8)</button>
+            <button type="button" class="filter-pill" data-filter="Ateliers">ATELIERS</button>
+            <button type="button" class="filter-pill" data-filter="Hackathons">HACKATHONS</button>
+            <button type="button" class="filter-pill" data-filter="Compétitions">COMPÉTITIONS</button>
+            <button type="button" class="filter-pill" data-filter="Prototypes">PROTOTYPES</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="gallery-cards-3" id="galerieCardsGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="siteFooter"></div>
+
+  <script src="data.js"></script>
+  <script src="shared.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

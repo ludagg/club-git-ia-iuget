@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nos Pôles — Club GIT/IA · IUGET</title>
+  <meta name="description" content="Découvrez les 4 pôles techniques du Club GIT/IA : Web & Mobile, IA & Data, Télécoms & Cyber, IoT & Embarqué." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="assets/images/club_emblem.svg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-page="poles">
+  <div id="siteNav"></div>
+
+  <main>
+    <section class="page-hero hero-cobalt">
+      <div class="container">
+        <div class="breadcrumb"><a href="index.html">Accueil</a> <span>/</span> <span>Pôles</span></div>
+        <h1 class="page-hero-title">QUATRE PÔLES.<br /><span class="text-yellow">UN SEUL LABO.</span></h1>
+        <p class="page-hero-lead">
+          Choisissez votre spécialité principale à l'adhésion et gardez un accès libre aux ateliers des trois autres équipes.
+        </p>
+
+        <div class="filter-dock">
+          <div class="filter-dock-group" id="poleLevelFilters">
+            <span class="filter-dock-label">Niveau :</span>
+            <button type="button" class="filter-pill active" data-level="all">TOUS</button>
+            <button type="button" class="filter-pill" data-level="Débutant">DÉBUTANT</button>
+            <button type="button" class="filter-pill" data-level="Tous niveaux">TOUS NIVEAUX</button>
+            <button type="button" class="filter-pill" data-level="Intermédiaire">INTERMÉDIAIRE</button>
+          </div>
+          <div class="filter-dock-group" id="poleDomainFilters">
+            <span class="filter-dock-label">Domaine :</span>
+            <button type="button" class="filter-pill active" data-domain="all">TOUS</button>
+            <button type="button" class="filter-pill" data-domain="Web & Mobile">WEB</button>
+            <button type="button" class="filter-pill" data-domain="IA & Data">IA</button>
+            <button type="button" class="filter-pill" data-domain="Télécoms & Cyber">TÉLÉCOMS</button>
+            <button type="button" class="filter-pill" data-domain="IoT & Embarqué">IOT</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="poles-grid-2" id="polesOverviewGrid"></div>
+
+        <div class="helper-strip">
+          <div>
+            <h3>PAS SÛR DE VOTRE PÔLE ?</h3>
+            <p>Venez à une séance découverte gratuite : les responsables vous aident à choisir selon vos objectifs.</p>
+          </div>
+          <a href="adhesion.html" class="btn btn-yellow">Réserver ma place →</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="siteFooter"></div>
+
+  <script src="data.js"></script>
+  <script src="shared.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

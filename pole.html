@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fiche Pôle — Club GIT/IA · IUGET</title>
+  <meta name="description" content="Programme détaillé, compétences acquises, horaires et projets d'un pôle du Club GIT/IA · IUGET." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="assets/images/club_emblem.svg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-page="pole-detail">
+  <div id="siteNav"></div>
+
+  <main>
+    <section class="page-hero hero-cobalt" id="poleHero">
+      <div class="container">
+        <div class="breadcrumb"><a href="index.html">Accueil</a> <span>/</span> <a href="poles.html">Pôles</a> <span>/</span> <span id="poleCrumb">Pôle</span></div>
+        <div class="pole-hero-grid" id="poleHeroContent"></div>
+        <div class="spec-pills-4" id="poleSpecs"></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="sec-top">
+          <h2 class="display-h2">CE QUE VOUS ALLEZ<br /><span class="text-cobalt">MAÎTRISER</span></h2>
+          <p class="sec-desc">Des compétences concrètes, validées par des projets réels et des revues de code collectives.</p>
+        </div>
+        <div class="learn-grid" id="poleLearnings"></div>
+      </div>
+    </section>
+
+    <section class="section section-lilac">
+      <div class="container">
+        <div class="sec-top">
+          <h2 class="display-h2">LE PROGRAMME,<br /><span class="text-tomato">BLOC PAR BLOC</span></h2>
+          <p class="sec-desc">Huit mois progressifs de la prise en main jusqu'au Demo Day devant le jury.</p>
+        </div>
+        <div class="curriculum-table" id="poleCurriculum"></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="sec-top">
+          <h2 class="display-h2">PROJETS DE <span class="text-cobalt">CE PÔLE</span></h2>
+          <a href="projets.html" class="btn btn-white btn-sm">Tous les projets →</a>
+        </div>
+        <div class="projects-grid" id="poleProjects"></div>
+
+        <div class="helper-strip" style="margin-top:48px">
+          <div>
+            <h3>VOIR LES AUTRES PÔLES</h3>
+            <p>Explorez les quatre disciplines techniques du Club GIT/IA.</p>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px" id="otherPolesLinks"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="siteFooter"></div>
+
+  <script src="data.js"></script>
+  <script src="shared.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

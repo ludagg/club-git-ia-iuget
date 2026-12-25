@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Boîte à Ressources — Club GIT/IA · IUGET</title>
+  <meta name="description" content="Roadmaps, cahiers de TP et fiches techniques téléchargeables du Club GIT/IA · IUGET." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="assets/images/club_emblem.svg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-page="ressources">
+  <div id="siteNav"></div>
+
+  <main>
+    <section class="page-hero hero-cobalt">
+      <div class="container">
+        <div class="breadcrumb"><a href="index.html">Accueil</a> <span>/</span> <span>Ressources</span></div>
+        <h1 class="page-hero-title">ROADMAPS, TP &amp;<br /><span class="text-yellow">GUIDES GRATUITS.</span></h1>
+        <p class="page-hero-lead">
+          Des supports rédigés par les responsables de pôle pour progresser vite en Python, Web, Télécoms, Cybersécurité et IoT.
+        </p>
+
+        <div class="filter-dock">
+          <div class="filter-dock-group" id="resPageFilters">
+            <span class="filter-dock-label">Niveau :</span>
+            <button type="button" class="filter-pill active" data-filter="all">TOUS</button>
+            <button type="button" class="filter-pill" data-filter="Débutant">DÉBUTANT</button>
+            <button type="button" class="filter-pill" data-filter="Intermédiaire">INTERMÉDIAIRE</button>
+            <button type="button" class="filter-pill" data-filter="Avancé">AVANCÉ</button>
+          </div>
+          <input type="search" id="resPageSearch" class="res-search" placeholder="Rechercher (Python, Cisco, ESP32…)" aria-label="Rechercher une ressource" />
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="res-grid" id="resPageGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="siteFooter"></div>
+
+  <script src="data.js"></script>
+  <script src="shared.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

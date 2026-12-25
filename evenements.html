@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agenda &amp; Événements — Club GIT/IA · IUGET</title>
+  <meta name="description" content="Calendrier complet des hackathons, ateliers, conférences et CTF du Club GIT/IA · IUGET." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="assets/images/club_emblem.svg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-page="evenements">
+  <div id="siteNav"></div>
+
+  <main>
+    <section class="page-hero hero-cobalt">
+      <div class="container">
+        <div class="breadcrumb"><a href="index.html">Accueil</a> <span>/</span> <span>Agenda</span></div>
+        <h1 class="page-hero-title">HACKATHONS, ATELIERS<br /><span class="text-yellow">&amp; CTF DE LA SAISON.</span></h1>
+        <p class="page-hero-lead">
+          Réservez votre place en un clic (sauvegarde locale) ou exportez chaque rendez-vous dans votre calendrier au format .ics.
+        </p>
+
+        <div class="filter-dock">
+          <div class="filter-dock-group" id="eventsPageFilters">
+            <span class="filter-dock-label">Type :</span>
+            <button type="button" class="filter-pill active" data-filter="all">TOUS (6)</button>
+            <button type="button" class="filter-pill" data-filter="Hackathon">HACKATHONS</button>
+            <button type="button" class="filter-pill" data-filter="Atelier">ATELIERS</button>
+            <button type="button" class="filter-pill" data-filter="Conférence">CONFÉRENCES</button>
+            <button type="button" class="filter-pill" data-filter="Compétition">CTF</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="events-grid" id="eventsPageGrid"></div>
+
+        <div class="cobalt-strip" style="margin-top:48px">
+          <div>
+            <h3>VOUS VOULEZ ANIMER<br />UN ATELIER ?</h3>
+            <p>Un sujet qui vous passionne, une démo ou un retour d'expérience de stage ? Proposez-le au bureau !</p>
+          </div>
+          <div style="display:flex;justify-content:flex-end;flex-wrap:wrap;gap:12px">
+            <a href="adhesion.html#contact-form" class="btn btn-yellow">Proposer un talk →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="siteFooter"></div>
+
+  <script src="data.js"></script>
+  <script src="shared.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

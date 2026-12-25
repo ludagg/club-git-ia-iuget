@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Emblème du Club GIT/IA">
+  <path d="M60 6 L106 32 L106 88 L60 114 L14 88 L14 32 Z" fill="#0B1B4D"/>
+  <path d="M60 14 L99 36 L99 84 L60 106 L21 84 L21 36 Z" fill="none" stroke="#2447E0" stroke-width="2.5"/>
+  <path d="M30 40 C 44 26, 70 22, 92 30 L 90 37 C 70 31, 48 34, 36 45 Z" fill="#E3262D"/>
+  <path d="M28 50 C 40 38, 62 35, 86 41 L 84 47 C 64 43, 46 45, 34 55 Z" fill="#E3262D" opacity="0.85"/>
+  <text x="60" y="78" text-anchor="middle" font-family="Space Grotesk, Arial, sans-serif" font-weight="700" font-size="22" fill="#FFFFFF" letter-spacing="0.5">GIT</text>
+  <text x="60" y="93" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="500" font-size="10" fill="#A9B4C4" letter-spacing="3">/ IA</text>
+</svg>
