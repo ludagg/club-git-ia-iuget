@@ -109,6 +109,21 @@
             <div class="visit-row"><span>Adresse postale</span><strong>BP 5419 Douala, Cameroun</strong></div>
           </div>
         </div>
+
+        <div class="verify-card" id="verifyBadge">
+          <div>
+            <span class="pill-tag" style="background:var(--yellow)">MYSQL LIVE</span>
+            <h3 class="display-h2" style="font-size:1.4rem;margin:10px 0 6px">VÉRIFIER UN BADGE MEMBRE</h3>
+            <p style="font-size:0.92rem;color:var(--ink-2)">Entrez un identifiant (ex. <code>GIT-2026</code> ou celui que vous venez de créer) pour interroger la base MySQL du club en direct.</p>
+          </div>
+          <div>
+            <form class="verify-form" id="verifyBadgeForm" novalidate>
+              <input id="verifyCode" class="input" placeholder="GIT-2026" maxlength="12" aria-label="Code membre" required />
+              <button type="submit" class="btn btn-cobalt btn-sm">Vérifier →</button>
+            </form>
+            <div id="verifyResult" class="verify-result" aria-live="polite"></div>
+          </div>
+        </div>
       </div>
     </section>
 

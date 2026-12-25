@@ -116,6 +116,7 @@
       { href: 'galerie.html', label: 'Galerie Photo', tag: 'LABO' },
       { href: 'ressources.html', label: 'Boîte à Ressources', tag: 'MD' },
       { href: 'adhesion.html', label: 'Adhésion & Contact', tag: 'JOIN' },
+      { href: 'admin.php', label: 'Espace Bureau (Admin)', tag: 'PHP' },
       { href: '404.html', label: 'Page 404', tag: 'FUN' }
     ];
 
@@ -278,10 +279,177 @@
 
           <div class="footer-bottom">
             <span>© 2026 Club GIT/IA · IUGET. Tous droits réservés.</span>
-            <span>Fait par les étudiants du pôle Web · Douala, Cameroun</span>
+            <span id="mysqlStatusBadge" style="display:inline-flex;align-items:center;gap:8px">
+              <span>Fait par les étudiants du pôle Web · Douala, Cameroun</span>
+            </span>
           </div>
         </div>
       </footer>`;
+  };
+
+  /* ------------------------------------------------------------------------
+     Jeton visiteur persistant (likes, RSVP, défi MySQL)
+     ------------------------------------------------------------------------ */
+  const getClientToken = () => {
+    const k = 'gitia_client_token_v1';
+    try {
+      let tok = localStorage.getItem(k);
+      if (!tok || tok.length < 12) {
+        tok = 'tok_' + Math.random().toString(36).slice(2, 12) + Date.now().toString(36);
+        localStorage.setItem(k, tok);
+      }
+      return tok;
+    } catch {
+      return 'tok_guest_' + Date.now().toString(36);
+    }
+  };
+
+  /* ------------------------------------------------------------------------
+     Confettis Néo-Brutalistes
+     ------------------------------------------------------------------------ */
+  const burstConfetti = (anchorEl) => {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    let layer = $('#confettiLayer');
+    if (!layer) {
+      layer = document.createElement('div');
+      layer.id = 'confettiLayer';
+      layer.className = 'confetti-layer';
+      layer.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(layer);
+    }
+    let ox = window.innerWidth / 2;
+    let oy = window.innerHeight * 0.42;
+    if (anchorEl && typeof anchorEl.getBoundingClientRect === 'function') {
+      const r = anchorEl.getBoundingClientRect();
+      ox = r.left + r.width / 2;
+      oy = r.top + r.height / 2;
+    }
+    const colors = ['#FFD23F', '#152BFF', '#FF473E', '#FFA6C9', '#FFFFFF'];
+    for (let i = 0; i < 24; i++) {
+      const p = document.createElement('span');
+      p.className = 'confetti-piece' + (i % 3 === 0 ? ' round' : '');
+      const angle = (Math.PI * 2 * i) / 24 + (Math.random() - 0.5) * 0.4;
+      const dist = 70 + Math.random() * 140;
+      const tx = Math.cos(angle) * dist;
+      const ty = Math.sin(angle) * dist - 40;
+      const rot = (Math.random() > 0.5 ? 1 : -1) * (240 + Math.random() * 480);
+      const dur = 680 + Math.random() * 420;
+      p.style.left = `${ox}px`;
+      p.style.top = `${oy}px`;
+      p.style.background = colors[i % colors.length];
+      p.style.setProperty('--tx', `${tx.toFixed(0)}px`);
+      p.style.setProperty('--ty', `${ty.toFixed(0)}px`);
+      p.style.setProperty('--rot', `${rot.toFixed(0)}deg`);
+      p.style.setProperty('--dur', `${dur.toFixed(0)}ms`);
+      layer.appendChild(p);
+      setTimeout(() => p.remove(), dur + 60);
+    }
+  };
+
+  /* ------------------------------------------------------------------------
+     Count-up animé sur les chiffres clés
+     ------------------------------------------------------------------------ */
+  const animateCountUp = (el, target, suffix = '') => {
+    if (!el || Number.isNaN(Number(target))) return;
+    const end = Number(target);
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      el.textContent = `${end}${suffix}`;
+      return;
+    }
+    const start = Math.max(0, end - 35);
+    const t0 = performance.now();
+    const dur = 750;
+    const step = (now) => {
+      const p = Math.min(1, (now - t0) / dur);
+      const eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = `${Math.round(start + (end - start) * eased)}${suffix}`;
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+
+  /* ------------------------------------------------------------------------
+     Motion Engine (Barre scroll, Reveals, Polaroid 3D Tilt, Mascotte clic)
+     ------------------------------------------------------------------------ */
+  const initMotion = () => {
+    // 1. Barre de progression de scroll
+    if (!$('#scrollProgress')) {
+      document.body.insertAdjacentHTML('afterbegin', '<div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>');
+    }
+    const bar = $('#scrollProgress');
+    const onScroll = () => {
+      const docH = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docH > 0 ? Math.min(100, Math.max(0, (window.scrollY / docH) * 100)) : 0;
+      if (bar) bar.style.width = `${pct.toFixed(1)}%`;
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    // 2. Mascotte robot interactive
+    const mascot = $('#heroMascot');
+    if (mascot) {
+      const quips = [
+        'BOT GIT/IA : Prêt pour le prochain hackathon ? 🚀',
+        'BOT GIT/IA : Pense à faire un git commit propre !',
+        'BOT GIT/IA : Rendez-vous au Labo GIT-02 à IUGET !',
+        'BOT GIT/IA : PHP 8 + MySQL tournent à plein régime ⚡'
+      ];
+      let qi = 0;
+      const triggerHop = () => {
+        mascot.classList.remove('mascot-hop');
+        void mascot.offsetWidth;
+        mascot.classList.add('mascot-hop');
+        burstConfetti(mascot);
+        toast(quips[qi % quips.length]);
+        qi += 1;
+      };
+      mascot.addEventListener('click', triggerHop);
+      mascot.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); triggerHop(); }
+      });
+    }
+
+    // 3. Polaroid 3D Tilt (desktop)
+    const polaroid = $('#heroPolaroid');
+    if (polaroid && window.matchMedia?.('(hover: hover) and (pointer: fine)').matches) {
+      polaroid.addEventListener('mousemove', (e) => {
+        const r = polaroid.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - 0.5;
+        const y = (e.clientY - r.top) / r.height - 0.5;
+        polaroid.style.transform = `perspective(700px) rotateY(${(x * 12).toFixed(1)}deg) rotateX(${(-y * 10).toFixed(1)}deg) translateY(-4px) scale(1.02)`;
+      });
+      polaroid.addEventListener('mouseleave', () => {
+        polaroid.style.transform = '';
+      });
+    }
+
+    // 4. Révélations au scroll en cascade (jamais bloqué à opacity: 0)
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const targets = $$('.pillar-card, .step-card, .mentor-card, .lab-tile, .milestone-card, .award-card, .tier-card, .quiz-card, .challenge-card, .cobalt-strip');
+    if (reduced || !('IntersectionObserver' in window)) {
+      return;
+    }
+
+    const vh = window.innerHeight || 900;
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (en.isIntersecting) {
+          en.target.classList.add('is-visible');
+          obs.unobserve(en.target);
+        }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -24px 0px' });
+
+    targets.forEach((el, idx) => {
+      const rect = el.getBoundingClientRect();
+      el.style.setProperty('--reveal-delay', `${(idx % 4) * 70}ms`);
+      if (rect.top < vh * 1.05) {
+        el.classList.add('is-visible');
+      } else {
+        el.classList.add('reveal-init');
+        obs.observe(el);
+      }
+    });
   };
 
   /* ------------------------------------------------------------------------
@@ -346,13 +514,15 @@
   };
 
   window.GITIA = {
-    $, $$, esc, KEYS, getRsvps, setRsvps,
-    toast, download, makeICS, openModal, closeModal, openLightbox
+    $, $$, esc, KEYS, getRsvps, setRsvps, getClientToken,
+    toast, download, makeICS, openModal, closeModal, openLightbox,
+    burstConfetti, animateCountUp, initMotion
   };
 
   document.addEventListener('DOMContentLoaded', () => {
     mountNav();
     mountFooter();
     mountChrome();
+    setTimeout(initMotion, 60);
   });
 })();

@@ -40,23 +40,27 @@
           </div>
 
           <div class="hero-mascot-col">
-            <svg class="mascot-svg" viewBox="0 0 320 340" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mascotte robot du Club GIT/IA">
-              <line x1="160" y1="54" x2="160" y2="26" stroke="#0A0A0D" stroke-width="7" stroke-linecap="round"/>
-              <circle cx="160" cy="22" r="14" fill="#FFD23F" stroke="#0A0A0D" stroke-width="5"/>
+            <svg id="heroMascot" class="mascot-svg" viewBox="0 0 320 340" fill="none" xmlns="http://www.w3.org/2000/svg" role="button" tabindex="0" aria-label="Mascotte robot du Club GIT/IA — clique pour une surprise" title="Clique sur BOT GIT/IA !">
+              <g class="mascot-antenna">
+                <line x1="160" y1="54" x2="160" y2="26" stroke="#0A0A0D" stroke-width="7" stroke-linecap="round"/>
+                <circle cx="160" cy="22" r="14" fill="#FFD23F" stroke="#0A0A0D" stroke-width="5"/>
+              </g>
               <rect x="34" y="102" width="24" height="44" rx="12" fill="#FF473E" stroke="#0A0A0D" stroke-width="5"/>
               <rect x="262" y="102" width="24" height="44" rx="12" fill="#FF473E" stroke="#0A0A0D" stroke-width="5"/>
               <rect x="52" y="54" width="216" height="142" rx="64" fill="#FFFFFF" stroke="#0A0A0D" stroke-width="6"/>
               <rect x="78" y="80" width="164" height="90" rx="40" fill="#12141E" stroke="#0A0A0D" stroke-width="5"/>
-              <circle cx="128" cy="120" r="16" fill="#FFD23F"/>
-              <circle cx="192" cy="120" r="16" fill="#FFD23F"/>
-              <circle cx="133" cy="115" r="5" fill="#FFFFFF"/>
-              <circle cx="197" cy="115" r="5" fill="#FFFFFF"/>
+              <g class="mascot-eyes">
+                <circle class="mascot-eye" cx="128" cy="120" r="16" fill="#FFD23F"/>
+                <circle class="mascot-eye" cx="192" cy="120" r="16" fill="#FFD23F"/>
+                <circle cx="133" cy="115" r="5" fill="#FFFFFF"/>
+                <circle cx="197" cy="115" r="5" fill="#FFFFFF"/>
+              </g>
               <path d="M144 146 Q160 160 176 146" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
               <path d="M76 232 C42 246 36 278 58 292 C72 300 90 286 96 266" fill="#FFFFFF" stroke="#0A0A0D" stroke-width="6" stroke-linecap="round"/>
-              <path d="M244 226 C284 210 296 170 278 152 C264 140 246 164 236 196" fill="#FFFFFF" stroke="#0A0A0D" stroke-width="6" stroke-linecap="round"/>
+              <path class="mascot-arm-wave" d="M244 226 C284 210 296 170 278 152 C264 140 246 164 236 196" fill="#FFFFFF" stroke="#0A0A0D" stroke-width="6" stroke-linecap="round"/>
               <rect x="82" y="202" width="156" height="114" rx="52" fill="#FFFFFF" stroke="#0A0A0D" stroke-width="6"/>
               <rect x="116" y="226" width="88" height="46" rx="16" fill="#152BFF" stroke="#0A0A0D" stroke-width="4.5"/>
-              <circle cx="138" cy="249" r="8" fill="#FFD23F"/>
+              <circle class="mascot-pulse" cx="138" cy="249" r="8" fill="#FFD23F"/>
               <rect x="155" y="241" width="34" height="7" rx="3.5" fill="#FFFFFF"/>
               <rect x="155" y="252" width="24" height="6" rx="3" fill="#FFA6C9"/>
               <rect x="110" y="306" width="36" height="22" rx="11" fill="#FFD23F" stroke="#0A0A0D" stroke-width="5"/>
@@ -73,11 +77,11 @@
           <div class="hero-right-col">
             <div class="pink-sticker">
               <span>IUGET · DOUALA</span>
-              <strong>185+</strong>
+              <strong id="heroMembersCount">185+</strong>
               <span>MEMBRES</span>
             </div>
 
-            <figure class="polaroid">
+            <figure class="polaroid" id="heroPolaroid">
               <img src="assets/images/club_fablab_reunion.jpg" alt="Session technique réelle au FabLab GIT/IA de l'IUGET" />
               <figcaption>JOUR 1, AU LABO IUGET</figcaption>
             </figure>
@@ -87,6 +91,28 @@
         </div>
       </div>
     </section>
+
+    <!-- ================= MARQUEE CINÉTIQUE ================= -->
+    <div class="club-marquee" aria-hidden="true">
+      <div class="marquee-track">
+        <span>WEB &amp; MOBILE</span><span class="m-star">✦</span>
+        <span>IA &amp; DATA</span><span class="m-star">✦</span>
+        <span>TÉLÉCOMS &amp; CYBER</span><span class="m-star">✦</span>
+        <span>IOT &amp; EMBARQUÉ</span><span class="m-star">✦</span>
+        <span>PHP 8 + MYSQL LIVE</span><span class="m-star">✦</span>
+        <span>IUGET DOUALA</span><span class="m-star">✦</span>
+        <span>HACKATHONS 36H</span><span class="m-star">✦</span>
+        <span>FABLAB &amp; DRONES</span><span class="m-star">✦</span>
+        <span>WEB &amp; MOBILE</span><span class="m-star">✦</span>
+        <span>IA &amp; DATA</span><span class="m-star">✦</span>
+        <span>TÉLÉCOMS &amp; CYBER</span><span class="m-star">✦</span>
+        <span>IOT &amp; EMBARQUÉ</span><span class="m-star">✦</span>
+        <span>PHP 8 + MYSQL LIVE</span><span class="m-star">✦</span>
+        <span>IUGET DOUALA</span><span class="m-star">✦</span>
+        <span>HACKATHONS 36H</span><span class="m-star">✦</span>
+        <span>FABLAB &amp; DRONES</span><span class="m-star">✦</span>
+      </div>
+    </div>
 
     <!-- ================= NOS PÔLES ================= -->
     <section class="section" id="poles">

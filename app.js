@@ -7,7 +7,62 @@
 
   const D = window.GITIA_DATA;
   const G = window.GITIA;
-  const { $, $$, esc, getRsvps, setRsvps, toast, download, makeICS, openLightbox, KEYS } = G;
+  const { $, $$, esc, getRsvps, setRsvps, getClientToken, toast, download, makeICS, openLightbox, burstConfetti, animateCountUp, KEYS } = G;
+
+  const CLIENT_TOKEN = getClientToken();
+  const API = {
+    online: false,
+    rsvps: null,
+    stats: { membersCount: 185, challengeCount: 19 },
+    challenge: { joined: false, participants: 19 }
+  };
+
+  const apiFetch = async (url, options = {}) => {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 3500);
+    try {
+      const res = await fetch(url, {
+        headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
+        signal: ctrl.signal,
+        ...options
+      });
+      clearTimeout(timer);
+      const data = await res.json();
+      return { ok: res.ok && data.ok !== false, status: res.status, data };
+    } catch (err) {
+      clearTimeout(timer);
+      return { ok: false, status: 0, data: null };
+    }
+  };
+
+  const getActiveRsvps = () => (API.online && Array.isArray(API.rsvps) ? API.rsvps : getRsvps());
+
+  const bootstrapFromAPI = async () => {
+    const r = await apiFetch(`api/bootstrap.php?token=${encodeURIComponent(CLIENT_TOKEN)}`, { method: 'GET' });
+    if (!r.ok || !r.data) return;
+    API.online = true;
+    if (Array.isArray(r.data.projects) && r.data.projects.length) {
+      D.PROJECTS = r.data.projects;
+    }
+    if (Array.isArray(r.data.events) && r.data.events.length) {
+      D.EVENTS = r.data.events;
+    }
+    if (Array.isArray(r.data.userRsvps)) {
+      API.rsvps = r.data.userRsvps;
+      setRsvps(r.data.userRsvps);
+    }
+    if (r.data.stats) API.stats = r.data.stats;
+    if (r.data.challenge) API.challenge = r.data.challenge;
+
+    const badge = $('#mysqlStatusBadge');
+    if (badge) {
+      badge.innerHTML = `<span class="mysql-live-badge"><span class="live-dot"></span>PHP 8 + MYSQL LIVE</span>`;
+    }
+    const heroCnt = $('#heroMembersCount');
+    if (heroCnt && API.stats.membersCount) {
+      animateCountUp(heroCnt, API.stats.membersCount, '+');
+    }
+  };
 
   /* ------------------------------------------------------------------------
      Composants réutilisables
@@ -28,19 +83,63 @@
   const projectCardHTML = (p) => `
     <a href="projet.html?id=${encodeURIComponent(p.id)}" class="project-card">
       <div class="project-photo-wrap">
+        ${p.isCustom ? '<span class="proj-new-badge">NOUVEAU</span>' : ''}
         <div class="project-photo"><img src="${p.image}" alt="${esc(p.alt)}" /></div>
         <div class="project-bubble ${p.bubbleCls}">${esc(p.bubble)}</div>
       </div>
       <div class="project-body">
         <h3>${esc(p.title)}</h3>
         <div class="project-meta">${esc(p.meta)}</div>
-        <div class="project-tags">${p.stack.map((t) => `<span class="pill-tag">${esc(t)}</span>`).join('')}</div>
+        <div class="project-footer-row">
+          <div class="project-tags" style="margin-top:0">${p.stack.map((t) => `<span class="pill-tag">${esc(t)}</span>`).join('')}</div>
+          <button type="button" class="like-btn ${p.liked ? 'liked' : ''}" data-like="${esc(p.id)}" aria-label="Aimer ${esc(p.title)}" aria-pressed="${p.liked ? 'true' : 'false'}">
+            <span>${p.liked ? '♥' : '♡'}</span><span class="like-num">${Number(p.likes || 0)}</span>
+          </button>
+        </div>
       </div>
     </a>`;
 
+  const bindLikeButtons = (root) => {
+    $$('[data-like]', root).forEach((btn) => btn.addEventListener('click', async (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      const slug = btn.dataset.like;
+      const proj = D.PROJECTS.find((x) => x.id === slug);
+      if (!proj) return;
+
+      btn.classList.remove('pop');
+      void btn.offsetWidth;
+      btn.classList.add('pop');
+
+      if (API.online) {
+        const res = await apiFetch('api/like.php', {
+          method: 'POST',
+          body: JSON.stringify({ slug, token: CLIENT_TOKEN })
+        });
+        if (res.ok && res.data) {
+          proj.liked = Boolean(res.data.liked);
+          proj.likes = Number(res.data.likes);
+        } else {
+          toast('Impossible d’enregistrer le vote pour le moment.');
+          return;
+        }
+      } else {
+        proj.liked = !proj.liked;
+        proj.likes = Math.max(0, Number(proj.likes || 0) + (proj.liked ? 1 : -1));
+      }
+
+      btn.classList.toggle('liked', proj.liked);
+      btn.setAttribute('aria-pressed', String(proj.liked));
+      btn.innerHTML = `<span>${proj.liked ? '♥' : '♡'}</span><span class="like-num">${proj.likes}</span>`;
+      if (proj.liked) burstConfetti(btn);
+    }));
+  };
+
   const eventCardHTML = (e, rsvps) => {
     const reg = rsvps.includes(e.id);
-    const left = Math.max(0, e.spotsTotal - e.spotsTaken - (reg ? 1 : 0));
+    const left = API.online
+      ? Math.max(0, e.spotsTotal - e.spotsTaken)
+      : Math.max(0, e.spotsTotal - e.spotsTaken - (reg ? 1 : 0));
     return `
       <article class="event-card">
         <div class="event-top">
@@ -63,16 +162,44 @@
   };
 
   const bindEventButtons = (root, rerender) => {
-    $$('[data-rsvp]', root).forEach((b) => b.addEventListener('click', () => {
+    $$('[data-rsvp]', root).forEach((b) => b.addEventListener('click', async () => {
       const e = D.EVENTS.find((x) => x.id === b.dataset.rsvp);
       if (!e) return;
-      const cur = getRsvps();
-      if (cur.includes(e.id)) {
-        setRsvps(cur.filter((x) => x !== e.id));
-        toast(`Inscription annulée : ${e.title}`);
+
+      if (API.online) {
+        let memberName = '';
+        let memberEmail = '';
+        try {
+          const saved = JSON.parse(localStorage.getItem(KEYS.member) || 'null');
+          if (saved) { memberName = saved.name || ''; memberEmail = saved.email || ''; }
+        } catch { /* ignore */ }
+
+        const res = await apiFetch('api/rsvp.php', {
+          method: 'POST',
+          body: JSON.stringify({ event_id: e.id, token: CLIENT_TOKEN, name: memberName, email: memberEmail })
+        });
+        if (!res.ok || !res.data) {
+          toast(res.data?.error || 'Erreur lors de la réservation.');
+          return;
+        }
+        e.spotsTaken = Number(res.data.spotsTaken);
+        const cur = getActiveRsvps();
+        API.rsvps = res.data.registered
+          ? [...new Set([...cur, e.id])]
+          : cur.filter((x) => x !== e.id);
+        setRsvps(API.rsvps);
+        toast(res.data.registered ? `Place réservée (MySQL) : ${e.title}` : `Inscription annulée : ${e.title}`);
+        if (res.data.registered) burstConfetti(b);
       } else {
-        setRsvps([...cur, e.id]);
-        toast(`Place réservée : ${e.title}`);
+        const cur = getRsvps();
+        if (cur.includes(e.id)) {
+          setRsvps(cur.filter((x) => x !== e.id));
+          toast(`Inscription annulée : ${e.title}`);
+        } else {
+          setRsvps([...cur, e.id]);
+          toast(`Place réservée : ${e.title}`);
+          burstConfetti(b);
+        }
       }
       rerender();
     }));
@@ -252,25 +379,47 @@
       try { renderPass(JSON.parse(saved)); } catch { /* ignore */ }
     }
 
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const v = (id) => $('#' + id)?.value.trim() || '';
-      const m = {
+      const v = (id) => (id ? ($('#' + id)?.value.trim() || '') : '');
+      const payload = {
         name: v(ids.name),
         phone: v(ids.phone),
         email: v(ids.email),
         campus: v(ids.campus),
         level: v(ids.level),
         pole: v(ids.pole),
-        id: `GIT-${Math.floor(1000 + Math.random() * 9000)}`
+        note: v(ids.note)
       };
-      if (!m.name || !m.phone || !m.email || !m.level) {
+      if (!payload.name || !payload.phone || !payload.email || !payload.level) {
         toast('Merci de remplir tous les champs obligatoires (*).');
         return;
       }
+
+      let m = { ...payload, id: `GIT-${Math.floor(1000 + Math.random() * 9000)}` };
+      if (API.online) {
+        const res = await apiFetch('api/members.php', {
+          method: 'POST',
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok || !res.data?.member) {
+          toast(res.data?.error || 'Impossible d’enregistrer l’adhésion.');
+          return;
+        }
+        m = res.data.member;
+        if (res.data.membersCount) {
+          API.stats.membersCount = res.data.membersCount;
+          const heroCnt = $('#heroMembersCount');
+          if (heroCnt) animateCountUp(heroCnt, res.data.membersCount, '+');
+        }
+        toast(`Carte ${m.id} enregistrée dans MySQL !`);
+      } else {
+        toast('Carte de membre GIT/IA générée !');
+      }
+
       localStorage.setItem(KEYS.member, JSON.stringify(m));
       renderPass(m);
-      toast('Carte de membre GIT/IA générée !');
+      burstConfetti(done);
     });
   };
 
@@ -294,7 +443,9 @@
     let projFilter = 'all';
     const renderProjects = () => {
       const list = projFilter === 'all' ? D.PROJECTS.slice(0, 4) : D.PROJECTS.filter((p) => p.cat === projFilter);
-      $('#projectsGrid').innerHTML = list.map(projectCardHTML).join('');
+      const grid = $('#projectsGrid');
+      grid.innerHTML = list.map(projectCardHTML).join('');
+      bindLikeButtons(grid);
     };
     renderProjects();
     $$('#projectFilters .filter-pill').forEach((b) => b.addEventListener('click', () => {
@@ -306,7 +457,7 @@
 
     const renderHomeEvents = () => {
       const grid = $('#homeEventsGrid');
-      const rsvps = getRsvps();
+      const rsvps = getActiveRsvps();
       grid.innerHTML = D.EVENTS.slice(0, 3).map((e) => eventCardHTML(e, rsvps)).join('');
       bindEventButtons(grid, renderHomeEvents);
     };
@@ -500,6 +651,7 @@
               </div>
               <div class="quiz-result-photo"><img src="${p.image}" alt="${esc(p.alt)}" /></div>
             </div>`;
+          burstConfetti(quizBox);
           $('#quizReset').addEventListener('click', () => {
             step = 0;
             scores.web = scores.ia = scores.telecom = scores.iot = 0;
@@ -552,7 +704,9 @@
       </div>`).join('');
 
     const related = D.PROJECTS.filter((pr) => pr.poleId === p.id);
-    $('#poleProjects').innerHTML = (related.length ? related : D.PROJECTS.slice(0, 2)).map(projectCardHTML).join('');
+    const ppGrid = $('#poleProjects');
+    ppGrid.innerHTML = (related.length ? related : D.PROJECTS.slice(0, 2)).map(projectCardHTML).join('');
+    bindLikeButtons(ppGrid);
 
     $('#otherPolesLinks').innerHTML = D.POLES.filter((x) => x.id !== p.id)
       .map((x) => `<a href="pole.html?id=${encodeURIComponent(x.id)}" class="btn btn-white btn-sm">${esc(x.title)}</a>`).join('');
@@ -590,27 +744,17 @@
 
     let filter = 'all';
     const render = () => {
-      const custom = getCustom();
-      const all = [...custom, ...D.PROJECTS];
+      const all = API.online ? D.PROJECTS : [...getCustom(), ...D.PROJECTS];
       const list = filter === 'all' ? all : all.filter((p) => p.cat === filter);
-      $('#projetsPageGrid').innerHTML = list.map((p) => {
-        if (p.isCustom) {
-          return `
-            <article class="project-card">
-              <div class="project-photo-wrap">
-                <span class="proj-new-badge">NOUVEAU</span>
-                <div class="project-photo"><img src="${esc(p.image)}" alt="${esc(p.title)}" /></div>
-                <div class="project-bubble yellow">${esc(p.bubble)}</div>
-              </div>
-              <div class="project-body">
-                <h3>${esc(p.title)}</h3>
-                <div class="project-meta">${esc(p.meta)}</div>
-                <div class="project-tags">${p.stack.map((t) => `<span class="pill-tag">${esc(t)}</span>`).join('')}</div>
-              </div>
-            </article>`;
-        }
-        return projectCardHTML(p);
-      }).join('');
+      const grid = $('#projetsPageGrid');
+      grid.innerHTML = list.map((p) => projectCardHTML({
+        ...p,
+        alt: p.alt || p.title,
+        likes: Number(p.likes || 0),
+        liked: Boolean(p.liked),
+        bubbleCls: p.bubbleCls || 'yellow'
+      })).join('');
+      bindLikeButtons(grid);
     };
     render();
 
@@ -622,7 +766,7 @@
     }));
 
     $('#openProposeModal')?.addEventListener('click', () => G.openModal('proposeModal'));
-    $('#proposeForm')?.addEventListener('submit', (e) => {
+    $('#proposeForm')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const title = $('#prTitle').value.trim();
       const cat = $('#prCat').value;
@@ -633,23 +777,43 @@
         toast('Merci de remplir tous les champs (*).');
         return;
       }
-      const item = {
-        id: `custom-${Date.now()}`,
-        isCustom: true,
-        cat,
-        title: title.toUpperCase(),
-        meta: `${author} · Proposition membre`,
-        bubble: `« ${pitch} »`,
-        stack: stackRaw.split(',').map((s) => s.trim().toUpperCase()).filter(Boolean).slice(0, 4),
-        image: defaultImgForCat(cat)
-      };
-      saveCustom([item, ...getCustom()]);
+
+      if (API.online) {
+        const res = await apiFetch('api/projects.php', {
+          method: 'POST',
+          body: JSON.stringify({ title, cat, author, stack: stackRaw, pitch })
+        });
+        if (!res.ok || !res.data?.project) {
+          toast(res.data?.error || 'Impossible d’enregistrer le projet.');
+          return;
+        }
+        D.PROJECTS.unshift(res.data.project);
+        toast(`Projet « ${title} » publié dans MySQL !`);
+      } else {
+        const item = {
+          id: `custom-${Date.now()}`,
+          isCustom: true,
+          cat,
+          title: title.toUpperCase(),
+          meta: `${author} · Proposition membre`,
+          bubble: `« ${pitch} »`,
+          bubbleCls: 'yellow',
+          stack: stackRaw.split(',').map((s) => s.trim().toUpperCase()).filter(Boolean).slice(0, 4),
+          image: defaultImgForCat(cat),
+          alt: title,
+          likes: 1,
+          liked: false
+        };
+        saveCustom([item, ...getCustom()]);
+        toast(`Projet « ${title} » ajouté sur le mur du labo !`);
+      }
+
       e.target.reset();
       G.closeModal('proposeModal');
       filter = 'all';
       $$('#projetsPageFilters .filter-pill').forEach((x) => x.classList.toggle('active', x.dataset.filter === 'all'));
       render();
-      toast(`Projet « ${title} » ajouté sur le mur du labo !`);
+      burstConfetti($('#projetsPageGrid'));
     });
   };
 
@@ -675,7 +839,7 @@
           <div class="build-sheet-row"><span>Année</span><strong>${esc(p.year)}</strong></div>
           <div class="build-sheet-row"><span>Durée</span><strong>${esc(p.duration)}</strong></div>
           <div class="build-sheet-row"><span>Stack</span><strong>${p.stack.map(esc).join(', ')}</strong></div>
-          <div class="build-sheet-row"><span>Équipe</span><strong>${p.team.length} membres</strong></div>
+          <div class="build-sheet-row"><span>Équipe</span><strong>${p.team.length} membre(s)</strong></div>
         </div>
       </div>
       <div>
@@ -711,7 +875,9 @@
         </article>
       </div>`;
 
-    $('#moreProjectsGrid').innerHTML = D.PROJECTS.filter((x) => x.id !== p.id).slice(0, 3).map(projectCardHTML).join('');
+    const mpGrid = $('#moreProjectsGrid');
+    mpGrid.innerHTML = D.PROJECTS.filter((x) => x.id !== p.id).slice(0, 3).map(projectCardHTML).join('');
+    bindLikeButtons(mpGrid);
   };
 
   /* ------------------------------------------------------------------------
@@ -721,7 +887,7 @@
     let filter = 'all';
     const render = () => {
       const grid = $('#eventsPageGrid');
-      const rsvps = getRsvps();
+      const rsvps = getActiveRsvps();
       const list = filter === 'all' ? D.EVENTS : D.EVENTS.filter((e) => e.cat === filter);
       grid.innerHTML = list.map((e) => eventCardHTML(e, rsvps)).join('');
       bindEventButtons(grid, render);
@@ -759,8 +925,8 @@
     if (chalBox) {
       const CHAL_KEY = 'gitia_challenge_joined';
       const renderChal = () => {
-        const joined = localStorage.getItem(CHAL_KEY) === '1';
-        const participants = 19 + (joined ? 1 : 0);
+        const joined = API.online ? Boolean(API.challenge.joined) : (localStorage.getItem(CHAL_KEY) === '1');
+        const participants = API.online ? Number(API.challenge.participants || 19) : (19 + (joined ? 1 : 0));
         chalBox.innerHTML = `
           <article class="challenge-card">
             <div>
@@ -785,13 +951,35 @@
               </button>
             </div>
           </article>`;
-        $('#chalToggleBtn').addEventListener('click', () => {
-          if (joined) {
-            localStorage.removeItem(CHAL_KEY);
-            toast('Participation au défi retirée.');
+        $('#chalToggleBtn').addEventListener('click', async (ev) => {
+          const btn = ev.currentTarget;
+          if (API.online) {
+            let memberName = '';
+            try {
+              const saved = JSON.parse(localStorage.getItem(KEYS.member) || 'null');
+              if (saved?.name) memberName = saved.name;
+            } catch { /* ignore */ }
+            const res = await apiFetch('api/challenge.php', {
+              method: 'POST',
+              body: JSON.stringify({ token: CLIENT_TOKEN, name: memberName })
+            });
+            if (!res.ok || !res.data) {
+              toast('Erreur lors de la mise à jour du défi.');
+              return;
+            }
+            API.challenge.joined = Boolean(res.data.joined);
+            API.challenge.participants = Number(res.data.participants);
+            toast(res.data.joined ? 'Inscription au Défi du Mois confirmée (MySQL) !' : 'Participation au défi retirée.');
+            if (res.data.joined) burstConfetti(btn);
           } else {
-            localStorage.setItem(CHAL_KEY, '1');
-            toast('Inscription au Défi du Mois confirmée !');
+            if (joined) {
+              localStorage.removeItem(CHAL_KEY);
+              toast('Participation au défi retirée.');
+            } else {
+              localStorage.setItem(CHAL_KEY, '1');
+              toast('Inscription au Défi du Mois confirmée !');
+              burstConfetti(btn);
+            }
           }
           renderChal();
         });
@@ -861,7 +1049,7 @@
      ------------------------------------------------------------------------ */
   const initAdhesionPage = () => {
     initJoinForm('joinPageForm', 'joinPageDone', {
-      name: 'jpName', phone: 'jpPhone', email: 'jpEmail', campus: 'jpCampus', level: 'jpLevel', pole: 'jpPole'
+      name: 'jpName', phone: 'jpPhone', email: 'jpEmail', campus: 'jpCampus', level: 'jpLevel', pole: 'jpPole', note: 'jpNote'
     });
 
     $('#tiersGrid').innerHTML = D.PARTNERS_TIERS.map((t) => `
@@ -881,22 +1069,75 @@
       setTimeout(() => $('#cName').focus({ preventScroll: true }), 600);
     }));
 
-    $('#directContactForm').addEventListener('submit', (e) => {
+    $('#directContactForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const name = $('#cName').value.trim();
-      if (!name || !$('#cEmail').value.trim() || !$('#cMsg').value.trim()) {
+      const email = $('#cEmail').value.trim();
+      const subject = $('#cSubject').value;
+      const message = $('#cMsg').value.trim();
+      if (!name || !email || !message) {
         toast('Merci de remplir tous les champs (*).');
         return;
       }
+
+      if (API.online) {
+        const res = await apiFetch('api/contact.php', {
+          method: 'POST',
+          body: JSON.stringify({ name, email, subject, message })
+        });
+        if (!res.ok) {
+          toast(res.data?.error || 'Impossible d’envoyer le message.');
+          return;
+        }
+        toast(`Merci ${name}, votre message a été enregistré dans MySQL !`);
+      } else {
+        toast(`Merci ${name}, votre message a bien été enregistré !`);
+      }
       e.target.reset();
-      toast(`Merci ${name}, votre message a bien été enregistré !`);
+      burstConfetti($('#directContactForm'));
     });
+
+    const vForm = $('#verifyBadgeForm');
+    const vRes = $('#verifyResult');
+    if (vForm && vRes) {
+      vForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const code = ($('#verifyCode').value || '').trim().toUpperCase();
+        if (!code) {
+          toast('Entrez un code membre (ex. GIT-2026).');
+          return;
+        }
+        vRes.innerHTML = '<span style="font-family:var(--font-mono);font-size:12px">Interrogation de MySQL…</span>';
+        const res = await apiFetch(`api/members.php?code=${encodeURIComponent(code)}`, { method: 'GET' });
+        if (!res.ok && res.status === 400) {
+          vRes.innerHTML = `<div class="verify-hit miss">Format invalide. Utilisez un code du type <strong>GIT-2026</strong>.</div>`;
+          return;
+        }
+        if (!res.ok || !res.data) {
+          vRes.innerHTML = `<div class="verify-hit miss">Serveur PHP/MySQL indisponible pour la vérification en direct.</div>`;
+          return;
+        }
+        if (!res.data.found) {
+          vRes.innerHTML = `<div class="verify-hit miss">Aucun badge trouvé pour <strong>${esc(code)}</strong>.</div>`;
+          return;
+        }
+        const m = res.data.member;
+        const isOk = m.status === 'validated';
+        vRes.innerHTML = `
+          <div class="verify-hit ${isOk ? '' : 'wait'}">
+            <strong>${isOk ? '✓ BADGE VALIDÉ' : '⏳ EN ATTENTE DE VALIDATION'}</strong> — ${esc(m.id)}<br />
+            ${esc(m.name)} · Pôle ${esc(m.pole)} · ${esc(m.campus)} (${esc(m.level)})
+          </div>`;
+        if (isOk) burstConfetti(vRes);
+      });
+    }
   };
 
   /* ------------------------------------------------------------------------
      Dispatch
      ------------------------------------------------------------------------ */
-  document.addEventListener('DOMContentLoaded', () => {
+  document.addEventListener('DOMContentLoaded', async () => {
+    await bootstrapFromAPI();
     const page = document.body.dataset.page;
     const map = {
       home: initHome,
